@@ -2,8 +2,8 @@
 # reproduce.sh — one-command reproduction of all results and figures
 #
 # Usage:
-#   ./reproduce.sh          # full run (1000 RL episodes/seed, ~3 min)
-#   ./reproduce.sh --fast   # quick smoke-test (200 RL episodes/seed, ~30 s)
+#   ./reproduce.sh          # full run (5000 RL episodes/seed × 4 envs, ~15 min)
+#   ./reproduce.sh --fast   # quick smoke-test (500 RL episodes/seed, ~90 s)
 #
 # Requirements: CMake ≥ 3.20, C++20 compiler, Python ≥ 3.11
 #   pip install -r python/requirements.txt
