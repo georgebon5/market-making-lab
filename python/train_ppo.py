@@ -8,6 +8,7 @@ Usage:
     python train_ppo.py --fast   # 500 episodes per seed (CI / smoke test)
 """
 import argparse
+import json
 import pathlib
 import sys
 import time
@@ -20,8 +21,10 @@ from stable_baselines3.common.callbacks import BaseCallback
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from mml_env import MMLGymEnv, make_sim_config
 
-MODELS_DIR = pathlib.Path(__file__).parent / "models"
+MODELS_DIR  = pathlib.Path(__file__).parent / "models"
+RESULTS_DIR = pathlib.Path(__file__).parent.parent / "results"
 MODELS_DIR.mkdir(exist_ok=True)
+RESULTS_DIR.mkdir(exist_ok=True)
 
 N_ENVS = 4
 
@@ -45,13 +48,14 @@ def val_mean_pnl(model: PPO, n_episodes: int = VAL_N_EPISODES) -> float:
 
 
 class EpisodeLogger(BaseCallback):
-    """Logs mean episode PnL every LOG_FREQ episodes to stdout."""
+    """Logs mean episode PnL every LOG_FREQ episodes; records training curve."""
     LOG_FREQ = 200
 
     def __init__(self):
         super().__init__()
         self._ep_pnls: list[float] = []
         self._ep_count = 0
+        self.curve: list[tuple[int, float]] = []  # (episode, mean_pnl_last_LOG_FREQ)
 
     def _on_step(self) -> bool:
         for info in self.locals.get("infos", []):
@@ -59,7 +63,8 @@ class EpisodeLogger(BaseCallback):
                 self._ep_pnls.append(info["pnl_ticks"])
                 self._ep_count += 1
                 if self._ep_count % self.LOG_FREQ == 0:
-                    mean = np.mean(self._ep_pnls[-self.LOG_FREQ:])
+                    mean = float(np.mean(self._ep_pnls[-self.LOG_FREQ:]))
+                    self.curve.append((self._ep_count, mean))
                     print(f"    ep {self._ep_count:5d}  mean_pnl(last {self.LOG_FREQ}) = {mean:+8.0f}")
         return True
 
@@ -117,9 +122,8 @@ def train_one_seed(train_seed: int, n_episodes: int) -> tuple[PPO, float]:
     )
 
     t0 = time.time()
-    model.learn(total_timesteps=total_timesteps,
-                callback=EpisodeLogger(),
-                progress_bar=False)
+    cb = EpisodeLogger()
+    model.learn(total_timesteps=total_timesteps, callback=cb, progress_bar=False)
     elapsed = time.time() - t0
 
     vpnl = val_mean_pnl(model)
@@ -128,7 +132,7 @@ def train_one_seed(train_seed: int, n_episodes: int) -> tuple[PPO, float]:
     model_path = MODELS_DIR / f"ppo_seed{train_seed}"
     model.save(str(model_path))
     print(f"    saved → {model_path}.zip")
-    return model, vpnl
+    return model, vpnl, cb.curve
 
 
 def main():
@@ -141,10 +145,16 @@ def main():
 
     train_seeds = [0, 1, 2, 3, 4]
     results: list[tuple[int, float]] = []
+    all_curves: dict[str, dict] = {}
 
     for s in train_seeds:
-        _, vpnl = train_one_seed(s, n_episodes)
+        _, vpnl, curve = train_one_seed(s, n_episodes)
         results.append((s, vpnl))
+        all_curves[str(s)] = {
+            "episodes": [c[0] for c in curve],
+            "mean_pnl": [c[1] for c in curve],
+            "val_pnl":  vpnl,
+        }
 
     print("\n─── Validation summary ───────────────────────────────────")
     for s, v in results:
@@ -157,6 +167,12 @@ def main():
     best_dst = MODELS_DIR / "ppo_best.zip"
     best_dst.write_bytes(best_src.read_bytes())
     print(f"Best model saved to {best_dst}")
+
+    curves_path = RESULTS_DIR / "training_curves.json"
+    curves_path.write_text(json.dumps(
+        {"n_episodes": n_episodes, "best_seed": best_seed, "curves": all_curves},
+        indent=2))
+    print(f"Training curves saved to {curves_path}")
 
 
 if __name__ == "__main__":
