@@ -117,6 +117,8 @@ def main():
                         help="model stem in models/ dir (default: ppo_best)")
     parser.add_argument("--fast", action="store_true",
                         help="50 test episodes (quick check)")
+    parser.add_argument("--json", metavar="FILE",
+                        help="write results as JSON to this file")
     args = parser.parse_args()
 
     n_episodes = 50 if args.fast else N_TEST_EPISODES
@@ -148,6 +150,17 @@ def main():
         print(f" done  PnL={r['mean_pnl']:+.0f} ± {r['ci95']:.0f}")
 
     print_table(results)
+
+    # Optionally write JSON for downstream tools (e.g. plot_results.py)
+    if args.json:
+        import json
+        out = {
+            "n_episodes": n_episodes,
+            "test_seed_base": seed_base,
+            "strategies": results,
+        }
+        pathlib.Path(args.json).write_text(json.dumps(out, indent=2))
+        print(f"\nResults written to {args.json}")
 
     # Action distribution for PPO (diagnostic)
     print("\nPPO action distribution (100 val episodes):")
