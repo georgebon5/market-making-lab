@@ -68,7 +68,8 @@ private:
     bool    hit_cap_;
 
     // MM order tracking: id → Side of MM's quote
-    std::unordered_map<OrderId, Side> mm_live_;
+    std::unordered_map<OrderId, Side>  mm_live_;
+    std::unordered_set<OrderId>        cancelled_in_flight_; // cancelled before latency expired
 
     // Order-ID counters (flow uses [1, MM_ID_BASE), MM uses [MM_ID_BASE, ...))
     static constexpr OrderId MM_ID_BASE = 1'000'000'000ULL;
@@ -106,11 +107,11 @@ private:
     void  update_mid(Price mid);
     double current_pnl() const;
 
-    void on_mm_fill(const Fill& fill);
+    void on_mm_fill(const Fill& fill, bool is_maker);
 
     void process_noise(Time t);
     void process_informed(Time t);
-    void process_news(Price delta);
+    void process_news(Time t, Price delta);
     void process_strategy_order(const Order& order);
     void process_wakeup(Time t, IStrategy& strategy,
                         std::vector<OrderId>& live_ids);
