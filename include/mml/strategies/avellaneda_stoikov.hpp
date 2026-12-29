@@ -26,7 +26,9 @@ class AvellanedaStoikovStrategy : public IStrategy {
 public:
     explicit AvellanedaStoikovStrategy(ASParams p = {}) : p_(p) {}
 
-    std::string name() const override { return "AvellanedaStoikov"; }
+    std::string name() const override {
+        return name_override_.empty() ? "AvellanedaStoikov" : name_override_;
+    }
 
     void on_episode_start(Price /*mid0*/, int64_t episode_len) override {
         episode_len_ = episode_len;

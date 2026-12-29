@@ -25,6 +25,11 @@ static void run_scenario(const char* label,
     mml::InventorySkewStrategy   s2({5, 10, 0.2});
     mml::AvellanedaStoikovStrategy s3(as_params);
 
+    // Tuned A-S: higher gamma (more risk-averse) → wider quotes → less adverse selection
+    mml::ASParams as_tuned = as_params;
+    as_tuned.gamma = 0.5;   // 5× more risk-averse than default 0.1
+    mml::AvellanedaStoikovStrategy s3t(as_tuned);
+
     mml::ASSignalParams sig;
     sig.gamma          = as_params.gamma;
     sig.sigma          = as_params.sigma;
@@ -40,7 +45,8 @@ static void run_scenario(const char* label,
     eval.sim_cfg    = sim_cfg;
 
     std::vector<mml::StrategyStats> results;
-    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s4};
+    s3t.set_name("AS-Tuned(γ=0.5)");
+    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s3t, &s4};
     for (mml::IStrategy* s : strategies) {
         std::printf("  evaluating %-22s ...", s->name().c_str());
         std::fflush(stdout);

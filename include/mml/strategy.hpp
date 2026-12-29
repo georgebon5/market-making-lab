@@ -66,6 +66,9 @@ public:
 
     virtual std::string name() const = 0;
 
+    // Override the display name for this instance (e.g. ablation / tuning variants).
+    void set_name(std::string n) { name_override_ = std::move(n); }
+
     // Called once before each episode (safe to reset internal state here).
     virtual void on_episode_start(Price /*mid0*/, int64_t /*episode_len*/) {}
 
@@ -74,6 +77,9 @@ public:
     // simulator; use them in ActionCancel to remove stale quotes.
     virtual std::vector<Action> on_wakeup(const MarketState& state,
                                           std::vector<OrderId>& live_ids) = 0;
+
+protected:
+    std::string name_override_;
 };
 
 } // namespace mml
