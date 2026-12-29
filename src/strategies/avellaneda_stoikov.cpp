@@ -39,8 +39,9 @@ AvellanedaStoikovStrategy::compute_quotes(const MarketState& state) const {
     const Price mid = state.mid();
     if (mid == 0 || episode_len_ == 0) return {0, 0};
 
-    // σ: use rolling_vol if available, else baseline
-    const double sig = (state.rolling_vol > 0.0) ? state.rolling_vol : p_.sigma;
+    // σ: use rolling_vol if available, capped at 5× baseline to prevent runaway.
+    const double sig_raw = (state.rolling_vol > 0.0) ? state.rolling_vol : p_.sigma;
+    const double sig  = std::min(5.0 * p_.sigma, sig_raw);
     const double sig2 = sig * sig;
 
     // Remaining time fraction ∈ (0, 1]
@@ -56,10 +57,14 @@ AvellanedaStoikovStrategy::compute_quotes(const MarketState& state) const {
                        + (1.0 / p_.gamma) * std::log(1.0 + p_.gamma / p_.kappa);
     const double half = std::max(1.0, delta);  // at least 1 tick
 
+    // Clamp to ±50% of mid to prevent catastrophic quotes when σ or inventory is large.
+    const double clamp = static_cast<double>(mid) * 0.5;
+    const double r_clamped = std::max(mid - clamp, std::min(mid + clamp, r));
+
     const Price bid = std::max(Price{1},
-                               static_cast<Price>(std::round(r - half)));
+                               static_cast<Price>(std::round(r_clamped - half)));
     const Price ask = std::max(bid + 1,
-                               static_cast<Price>(std::round(r + half)));
+                               static_cast<Price>(std::round(r_clamped + half)));
     return {bid, ask};
 }
 

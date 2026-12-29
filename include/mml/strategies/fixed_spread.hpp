@@ -12,7 +12,8 @@ public:
         Qty   qty         = 10;
     };
 
-    explicit FixedSpreadStrategy(Params p = {}) : p_(p) {}
+    FixedSpreadStrategy() : p_() {}
+    explicit FixedSpreadStrategy(Params p) : p_(p) {}
 
     std::string name() const override { return "FixedSpread"; }
 
