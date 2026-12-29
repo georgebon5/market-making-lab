@@ -149,10 +149,13 @@ int main() {
     std::printf("  Recalibrated sigma = %.3f ticks\n\n", as_inf3.sigma);
     run_scenario("3x Informed Traders", inf3_cfg, as_inf3, 7000, 200);
 
-    // ── Stress test 3: 3× latency ────────────────────────────────────────────
-    std::puts("=== Stress 3: 3x latency ===");
+    // ── Stress test 3: 3× latency (wakeup also scaled so orders can rest) ───────
+    // With latency > wakeup, every in-flight order is cancelled on the next wakeup.
+    // Scale wakeup_every proportionally so the stress is on stale quotes, not zero fills.
+    std::puts("=== Stress 3: 3x latency (latency=15, wakeup=30) ===");
     mml::SimConfig lat3_cfg = base_cfg;
     lat3_cfg.order_latency = 15;           // 3× latency
+    lat3_cfg.wakeup_every  = 30;           // proportionally slower re-quoting
     run_scenario("3x Latency", lat3_cfg, as_params, 8000, 200);
 
     // ── Ablation study ────────────────────────────────────────────────────────
