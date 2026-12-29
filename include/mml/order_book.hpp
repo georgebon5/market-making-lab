@@ -35,6 +35,7 @@ public:
     Qty         total_bid_qty()  const;
     Qty         total_ask_qty()  const;
     std::size_t order_count()    const { return order_map_.size(); }
+    bool        contains(OrderId id) const { return order_map_.count(id) > 0; }
 
     void clear();
 
