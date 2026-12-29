@@ -21,7 +21,7 @@ A C++20 limit-order-book simulator with four classical market-making strategies 
 
 ```bash
 # Prerequisites
-pip install gymnasium stable-baselines3 matplotlib pybind11
+pip install -r python/requirements.txt
 
 # Full reproduction (~3 min on a modern CPU)
 ./reproduce.sh

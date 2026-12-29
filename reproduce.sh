@@ -5,9 +5,8 @@
 #   ./reproduce.sh          # full run (1000 RL episodes/seed, ~3 min)
 #   ./reproduce.sh --fast   # quick smoke-test (200 RL episodes/seed, ~30 s)
 #
-# Requirements: CMake ≥ 3.20, C++20 compiler, Python ≥ 3.11,
-#   gymnasium, stable-baselines3, matplotlib, pybind11
-#   (pip install gymnasium stable-baselines3 matplotlib pybind11)
+# Requirements: CMake ≥ 3.20, C++20 compiler, Python ≥ 3.11
+#   pip install -r python/requirements.txt
 
 set -euo pipefail
 
