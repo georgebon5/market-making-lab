@@ -16,6 +16,8 @@ option(MML_SANITIZERS   "Enable ASan+UBSan"   OFF)
 # ── Core library ──────────────────────────────────────────────────────────────
 add_library(mml STATIC
     src/order_book.cpp
+    src/order_flow.cpp
+    src/simulator.cpp
 )
 target_include_directories(mml PUBLIC include)
 target_compile_options(mml PRIVATE -Wall -Wextra -Wpedantic)
@@ -39,6 +41,7 @@ if(MML_BUILD_TESTS)
     add_executable(mml_tests
         tests/test_matching.cpp
         tests/test_properties.cpp
+        tests/test_simulator.cpp
     )
     target_link_libraries(mml_tests PRIVATE mml Catch2::Catch2WithMain)
 
