@@ -6,68 +6,158 @@
 #include <cstdio>
 #include <vector>
 
-int main() {
-    // ── Base simulation config ────────────────────────────────────────────────
-    mml::SimConfig sim_cfg;
-    sim_cfg.duration     = 10'000;
-    sim_cfg.wakeup_every = 10;
-    sim_cfg.order_latency = 5;
-    sim_cfg.mid0         = 10'000;
-    sim_cfg.inventory_cap = 200;
-    sim_cfg.maker_rebate  = 1e-4;
-    sim_cfg.taker_fee     = 3e-4;
-    sim_cfg.flow.noise_rate    = 0.5;
-    sim_cfg.flow.informed_rate = 0.05;
-    sim_cfg.flow.news_rate     = 0.001;
-    sim_cfg.flow.noise_half_range = 10;
-    sim_cfg.flow.informed_edge_ticks = 2;
-    sim_cfg.flow.news_jump_size = 15;
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
-    // ── Calibrate A-S sigma from training data (seeds 0..49) ─────────────────
-    std::puts("Calibrating A-S sigma from 50 training episodes ...");
-    mml::SimConfig cal_cfg = sim_cfg;
-    cal_cfg.seed = 0;
-    mml::Simulator cal_sim(cal_cfg);
+static mml::ASParams calibrate_as(mml::SimConfig sim_cfg, mml::ASParams init,
+                                   int n_episodes = 50) {
+    mml::SimConfig cal = sim_cfg;
+    cal.seed = 0;
+    mml::Simulator cal_sim(cal);
+    return mml::ASParams::calibrate(cal_sim, init, n_episodes);
+}
 
-    mml::ASParams as_params;
-    as_params.gamma = 0.1;
-    as_params.kappa = 0.5;
-    as_params.qty   = 10;
-    as_params = mml::ASParams::calibrate(cal_sim, as_params, 50);
-    std::printf("  Calibrated sigma = %.3f ticks\n\n", as_params.sigma);
-
-    // ── Strategies ────────────────────────────────────────────────────────────
+static void run_scenario(const char* label,
+                         mml::SimConfig sim_cfg,
+                         const mml::ASParams& as_params,
+                         uint64_t base_seed,
+                         int n_episodes) {
     mml::FixedSpreadStrategy     s1({5, 10});
     mml::InventorySkewStrategy   s2({5, 10, 0.2});
     mml::AvellanedaStoikovStrategy s3(as_params);
 
-    mml::ASSignalParams sig_params;
-    sig_params.gamma         = as_params.gamma;
-    sig_params.sigma         = as_params.sigma;
-    sig_params.kappa         = as_params.kappa;
-    sig_params.qty           = as_params.qty;
-    sig_params.imb_weight    = 2.0;
-    sig_params.max_vol_factor = 3.0;
-    mml::ASWithSignalsStrategy s4(sig_params);
+    mml::ASSignalParams sig;
+    sig.gamma          = as_params.gamma;
+    sig.sigma          = as_params.sigma;
+    sig.kappa          = as_params.kappa;
+    sig.qty            = as_params.qty;
+    sig.imb_weight     = 2.0;
+    sig.max_vol_factor = 3.0;
+    mml::ASWithSignalsStrategy s4(sig);
 
-    // ── Evaluation (seeds 5000..5199, disjoint from training) ────────────────
     mml::EvalConfig eval;
-    eval.n_episodes = 200;
-    eval.base_seed  = 5000;
+    eval.n_episodes = n_episodes;
+    eval.base_seed  = base_seed;
     eval.sim_cfg    = sim_cfg;
 
-    std::puts("Running 200 test episodes per strategy ...");
     std::vector<mml::StrategyStats> results;
-    for (mml::IStrategy* s : {(mml::IStrategy*)&s1, &s2, &s3, &s4}) {
-        std::printf("  evaluating %-20s ...", s->name().c_str());
+    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s4};
+    for (mml::IStrategy* s : strategies) {
+        std::printf("  evaluating %-22s ...", s->name().c_str());
         std::fflush(stdout);
         results.push_back(mml::evaluate(*s, eval));
         std::puts(" done");
     }
+    mml::print_table(results, label);
+}
 
-    mml::print_table(results);
+// ── Ablation ──────────────────────────────────────────────────────────────────
 
-    std::puts("NOTE: test seeds are disjoint from calibration seeds.");
-    std::puts("      RL baseline not yet implemented (Phase 5).");
+static void run_ablation(mml::SimConfig sim_cfg, const mml::ASParams& as_params,
+                          uint64_t base_seed, int n_episodes) {
+    // base A-S (no signals)
+    mml::AvellanedaStoikovStrategy s_base(as_params);
+
+    // imbalance signal only: set max_vol_factor=1 to disable vol signal
+    mml::ASSignalParams p_imb;
+    p_imb.gamma = as_params.gamma; p_imb.sigma = as_params.sigma;
+    p_imb.kappa = as_params.kappa; p_imb.qty   = as_params.qty;
+    p_imb.imb_weight = 2.0; p_imb.max_vol_factor = 1.0;
+    mml::ASWithSignalsStrategy s_imb(p_imb);
+
+    // vol signal only: set imb_weight=0 to disable imbalance signal
+    mml::ASSignalParams p_vol;
+    p_vol.gamma = as_params.gamma; p_vol.sigma = as_params.sigma;
+    p_vol.kappa = as_params.kappa; p_vol.qty   = as_params.qty;
+    p_vol.imb_weight = 0.0; p_vol.max_vol_factor = 3.0;
+    mml::ASWithSignalsStrategy s_vol(p_vol);
+
+    // both signals
+    mml::ASSignalParams p_both;
+    p_both.gamma = as_params.gamma; p_both.sigma = as_params.sigma;
+    p_both.kappa = as_params.kappa; p_both.qty   = as_params.qty;
+    p_both.imb_weight = 2.0; p_both.max_vol_factor = 3.0;
+    mml::ASWithSignalsStrategy s_both(p_both);
+
+    mml::EvalConfig eval;
+    eval.n_episodes = n_episodes;
+    eval.base_seed  = base_seed;
+    eval.sim_cfg    = sim_cfg;
+
+    std::puts("\nAblation: AS signal components (200 test episodes each)");
+    std::vector<mml::StrategyStats> results;
+    std::vector<mml::IStrategy*> strategies = {&s_base, &s_imb, &s_vol, &s_both};
+    for (mml::IStrategy* s : strategies) {
+        std::printf("  evaluating %-22s ...", s->name().c_str());
+        std::fflush(stdout);
+        results.push_back(mml::evaluate(*s, eval));
+        std::puts(" done");
+    }
+    // Rename for clarity
+    results[0].name = "AS-base";
+    results[1].name = "AS+imbalance";
+    results[2].name = "AS+vol";
+    results[3].name = "AS+both";
+    mml::print_table(results, "Ablation: effect of each signal");
+}
+
+// ── main ─────────────────────────────────────────────────────────────────────
+
+int main() {
+    // ── Base simulation config ────────────────────────────────────────────────
+    mml::SimConfig base_cfg;
+    base_cfg.duration     = 10'000;
+    base_cfg.wakeup_every = 10;
+    base_cfg.order_latency = 5;
+    base_cfg.mid0         = 10'000;
+    base_cfg.inventory_cap = 200;
+    base_cfg.maker_rebate  = 1e-4;
+    base_cfg.taker_fee     = 3e-4;
+    base_cfg.flow.noise_rate    = 0.5;
+    base_cfg.flow.informed_rate = 0.05;
+    base_cfg.flow.news_rate     = 0.001;
+    base_cfg.flow.noise_half_range = 10;
+    base_cfg.flow.informed_edge_ticks = 2;
+    base_cfg.flow.news_jump_size = 15;
+
+    // ── Calibrate A-S sigma from training data (seeds 0..49) ─────────────────
+    std::puts("Calibrating A-S sigma from 50 training episodes ...");
+    mml::ASParams as_params;
+    as_params.gamma = 0.1;
+    as_params.kappa = 0.5;
+    as_params.qty   = 10;
+    as_params = calibrate_as(base_cfg, as_params, 50);
+    std::printf("  Calibrated sigma = %.3f ticks\n\n", as_params.sigma);
+
+    // ── Baseline evaluation (seeds 5000..5199) ────────────────────────────────
+    std::puts("=== Baseline: 200 test episodes (seeds 5000-5199) ===");
+    run_scenario("Baseline (normal market)", base_cfg, as_params, 5000, 200);
+
+    // ── Stress test 1: 2× volatility ─────────────────────────────────────────
+    std::puts("=== Stress 1: 2x volatility ===");
+    mml::SimConfig vol2_cfg = base_cfg;
+    vol2_cfg.flow.news_jump_size   = 30;   // double news jumps
+    vol2_cfg.flow.noise_half_range = 20;   // double noise range
+    mml::ASParams as_vol2 = calibrate_as(vol2_cfg, as_params, 50);
+    std::printf("  Recalibrated sigma = %.3f ticks\n\n", as_vol2.sigma);
+    run_scenario("2x Volatility", vol2_cfg, as_vol2, 6000, 200);
+
+    // ── Stress test 2: 3× informed trader rate ───────────────────────────────
+    std::puts("=== Stress 2: 3x informed traders ===");
+    mml::SimConfig inf3_cfg = base_cfg;
+    inf3_cfg.flow.informed_rate = 0.15;    // 3× more informed flow
+    mml::ASParams as_inf3 = calibrate_as(inf3_cfg, as_params, 50);
+    std::printf("  Recalibrated sigma = %.3f ticks\n\n", as_inf3.sigma);
+    run_scenario("3x Informed Traders", inf3_cfg, as_inf3, 7000, 200);
+
+    // ── Stress test 3: 3× latency ────────────────────────────────────────────
+    std::puts("=== Stress 3: 3x latency ===");
+    mml::SimConfig lat3_cfg = base_cfg;
+    lat3_cfg.order_latency = 15;           // 3× latency
+    run_scenario("3x Latency", lat3_cfg, as_params, 8000, 200);
+
+    // ── Ablation study ────────────────────────────────────────────────────────
+    run_ablation(base_cfg, as_params, 9000, 200);
+
+    std::puts("NOTE: test seeds are disjoint from calibration seeds (0-49).");
     return 0;
 }
