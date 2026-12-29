@@ -23,11 +23,15 @@ A C++20 limit-order-book simulator with four classical market-making strategies 
 # Prerequisites
 pip install -r python/requirements.txt
 
-# Full reproduction (~3 min on a modern CPU)
+# Full reproduction (~15 min on a modern CPU)
 ./reproduce.sh
 
 # 30-second smoke test
 ./reproduce.sh --fast
+
+# Interactive dashboard
+pip install -r python/requirements-app.txt
+cd python && streamlit run app.py
 ```
 
 This builds the C++ simulator, runs all 48 unit tests, evaluates 4 classical strategies on 200 test episodes, trains PPO from scratch (5 seeds × 1 000 episodes), evaluates the best PPO model on the same 200 test episodes, and generates 4 PNG figures in `results/`.
