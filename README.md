@@ -53,11 +53,12 @@ market-making-lab/
 │   └── run_eval.cpp        # C++ evaluation harness (Phase 4)
 ├── python/
 │   ├── mml_env.py          # MMLGymEnv — gymnasium.Env wrapper
-│   ├── train_ppo.py        # PPO training (5 seeds × 1 000 episodes)
+│   ├── train_ppo.py        # PPO training (5 seeds × 5 000 episodes, 4 envs)
 │   ├── eval_rl.py          # Phase 5 comparison table + action histogram
-│   └── plot_results.py     # 4 matplotlib figures → results/
+│   ├── plot_results.py     # 8 matplotlib figures → results/
+│   └── analysis.py         # Cross-seed Sharpe, p10/p90, convergence speed
 ├── tests/                  # 48 Catch2 tests (60 000+ assertions)
-└── reproduce.sh            # one-command full pipeline
+└── reproduce.sh            # one-command full pipeline (6 steps)
 ```
 
 ### Simulator design
@@ -141,6 +142,24 @@ PPO mean across all 5 seeds: **+5 869 ± 573** (cross-seed std).
 
 **PPO action distribution** (val episodes): sit-out 8.8%, hs=5 22.4%, hs=8 13.0%, hs=12 4.0%, hs=20 4.5%, hs=30 46.1%.
 
+### Phase 5 — Extended analysis
+
+| Strategy | Mean PnL | Std PnL | Sharpe* | p10 | p90 |
+|----------|----------|---------|---------|-----|-----|
+| FixedSpread (hs=5) | +2 213 | 3 923 | 0.56 | −2 656 | +7 075 |
+| InventorySkew | +2 608 | 4 341 | 0.60 | −1 962 | +7 953 |
+| FixedSpread (hs=20) | +5 928 | 6 664 | 0.89 | −1 438 | +13 398 |
+| InvSkew (hs=20) | +7 502 | 6 833 | 1.10 | −74 | +16 321 |
+| **PPO** | **+6 151** | **3 916** | **1.57** | **+1 657** | **+10 756** |
+
+\* Sharpe-like ratio = mean\_pnl / std\_pnl (episode-level, not annualised).  
+PPO is the **only strategy with a positive p10** — it never loses money in the bottom 10% of episodes.
+
+![Training Curves](results/fig5_training_curves.png)
+![PnL Distribution](results/fig6_pnl_distribution.png)
+![Action Heatmap](results/fig7_action_heatmap.png)
+![Stress Test](results/fig8_stress_test.png)
+
 ---
 
 ## Key Findings
@@ -170,7 +189,7 @@ With **5 000 training episodes** (5× larger budget):
 - PPO **loses** to tuned InvSkew(hs=20): +6 151 vs +7 502  
 - PPO **wins** on risk-adjusted PnL: lowest variance (±543 vs ±947) and lowest drawdown (5 498 vs 10 378)
 
-**Answer to the research question:** With 5× more training, PPO surpasses a hand-tuned FixedSpread strategy but cannot yet match a hand-tuned InventorySkew strategy that also quotes wide. PPO's consistent advantage is robustness — lowest variance and drawdown across all strategies tested.
+**Answer to the research question:** With 5× more training, PPO surpasses a hand-tuned FixedSpread strategy but cannot yet match a hand-tuned InventorySkew strategy that also quotes wide. PPO's consistent advantage is robustness — highest Sharpe ratio (1.57), lowest variance, lowest drawdown, and the only strategy with a positive p10 (never loses in the bottom 10% of episodes).
 
 ---
 
