@@ -40,3 +40,6 @@ results/*.pdf
 
 # Compiled Python extensions
 *.so
+
+# RL trained models (large binaries — regenerate with python/train_ppo.py)
+python/models/
