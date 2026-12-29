@@ -19,6 +19,7 @@ add_library(mml STATIC
     src/order_flow.cpp
     src/sim_base.cpp
     src/simulator.cpp
+    src/gym_env.cpp
     src/strategies/fixed_spread.cpp
     src/strategies/inventory_skew.cpp
     src/strategies/avellaneda_stoikov.cpp
@@ -71,3 +72,17 @@ add_executable(mml_eval
 )
 target_include_directories(mml_eval PRIVATE eval)
 target_link_libraries(mml_eval PRIVATE mml)
+
+# ── Python extension (pybind11) ───────────────────────────────────────────────
+option(MML_BUILD_PYTHON "Build pybind11 Python extension" ON)
+if(MML_BUILD_PYTHON)
+    find_package(pybind11 CONFIG REQUIRED HINTS
+        "$ENV{HOME}/Library/Python/3.13/lib/python/site-packages/pybind11/share/cmake/pybind11"
+        "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/pybind11/share/cmake/pybind11"
+    )
+    pybind11_add_module(mml_core src/mml_pybind.cpp)
+    target_link_libraries(mml_core PRIVATE mml)
+    # Install into python/ so scripts can import directly
+    set_target_properties(mml_core PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/python")
+endif()
