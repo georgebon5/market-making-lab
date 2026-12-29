@@ -32,11 +32,9 @@ venv/
 # Claude
 .claude/
 
-# Results (generated at runtime)
+# Results (generated at runtime — except committed figures)
 results/*.csv
 results/*.json
-results/*.png
-results/*.pdf
 
 # Compiled Python extensions
 *.so
