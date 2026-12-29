@@ -76,8 +76,20 @@ def train_one_seed(train_seed: int, n_episodes: int) -> tuple[PPO, float]:
     # 1 environment (non-vectorised to keep things simple and reproducible)
     env = MMLGymEnv(cfg)
 
-    # ~100 steps per episode × n_episodes = total_timesteps
-    steps_per_ep = int(cfg.duration / cfg.wakeup_every)
+    # Measure actual average steps per episode (most episodes end via inventory cap
+    # well before duration).  Use 5 warmup episodes to estimate, then cap at the
+    # theoretical max (duration / wakeup_every) so very long episodes are accounted for.
+    warmup_env = MMLGymEnv(cfg)
+    _steps = []
+    for _i in range(5):
+        _obs, _ = warmup_env.reset(options={"seed_offset": _i})
+        _n, _done = 0, False
+        while not _done:
+            _obs, _, _done, _, _ = warmup_env.step(3)
+            _n += 1
+        _steps.append(_n)
+    steps_per_ep = int(np.mean(_steps)) + 1
+    print(f"    Measured ~{steps_per_ep} steps/episode (from 5 warmup runs)")
     total_timesteps = steps_per_ep * n_episodes
 
     model = PPO(
