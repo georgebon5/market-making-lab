@@ -99,15 +99,17 @@ def evaluate_agent(agent, n_episodes: int, seed_base: int) -> dict:
     ci95     = 1.96 * std_pnl / np.sqrt(n)
 
     return {
-        "name":           agent.name,
-        "mean_pnl":       mean_pnl,
-        "std_pnl":        std_pnl,
-        "ci95":           ci95,
-        "mean_spread_pnl":mean(spread_pnls),
-        "mean_adv_sel":   mean(adv_sels),
-        "mean_drawdown":  mean(drawdowns),
-        "fill_rate":      mean(fill_counts),
-        "n_hit_cap":      n_hit_cap,
+        "name":            agent.name,
+        "mean_pnl":        float(mean_pnl),
+        "std_pnl":         float(std_pnl),
+        "ci95":            float(ci95),
+        "mean_spread_pnl": mean(spread_pnls),
+        "mean_adv_sel":    mean(adv_sels),
+        "mean_drawdown":   mean(drawdowns),
+        "fill_rate":       mean(fill_counts),
+        "n_hit_cap":       n_hit_cap,
+        "episodes_pnl":    [float(x) for x in pnls],
+        "episodes_drawdown": [float(x) for x in drawdowns],
     }
 
 def mean(lst): return float(np.mean(lst))
@@ -164,22 +166,14 @@ def main():
 
     print_table(results)
 
-    # Optionally write JSON for downstream tools (e.g. plot_results.py)
-    if args.json:
-        import json
-        out = {
-            "n_episodes": n_episodes,
-            "test_seed_base": seed_base,
-            "strategies": results,
-        }
-        pathlib.Path(args.json).write_text(json.dumps(out, indent=2))
-        print(f"\nResults written to {args.json}")
-
-    # Action distribution for PPO (diagnostic)
+    # Action distribution + action-inventory heatmap for PPO
     print("\nPPO action distribution (100 val episodes):")
     cfg = make_sim_config()
     env = MMLGymEnv(cfg)
     action_counts = np.zeros(8, dtype=int)
+    N_INV_BINS = 10
+    action_inv = np.zeros((8, N_INV_BINS), dtype=int)
+    inv_bin_edges = np.linspace(-1.0, 1.0, N_INV_BINS + 1)
     ppo_agent = PPOAgent(model_path)
     for i in range(100):
         obs, _ = env.reset(options={"seed_offset": 2000 + i})
@@ -187,11 +181,27 @@ def main():
         while not done:
             a = ppo_agent(obs)
             action_counts[a] += 1
+            inv_frac = float(obs[1])
+            inv_bin = int(np.clip(np.digitize(inv_frac, inv_bin_edges[1:]), 0, N_INV_BINS - 1))
+            action_inv[a, inv_bin] += 1
             obs, _, done, _, _ = env.step(a)
     total = action_counts.sum()
     labels = ["sit-out"] + [f"hs={h}" for h in [2,3,5,8,12,20,30]]
     for i, (lbl, cnt) in enumerate(zip(labels, action_counts)):
         print(f"  action {i} ({lbl:<10}): {cnt:5d}  ({100*cnt/total:.1f}%)")
+
+    # Optionally write JSON for downstream tools (e.g. plot_results.py)
+    if args.json:
+        import json
+        out = {
+            "n_episodes":      n_episodes,
+            "test_seed_base":  seed_base,
+            "strategies":      results,
+            "ppo_action_inv":  action_inv.tolist(),
+            "action_labels":   labels,
+        }
+        pathlib.Path(args.json).write_text(json.dumps(out, indent=2))
+        print(f"\nResults written to {args.json}")
 
 
 if __name__ == "__main__":
