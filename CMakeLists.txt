@@ -17,7 +17,12 @@ option(MML_SANITIZERS   "Enable ASan+UBSan"   OFF)
 add_library(mml STATIC
     src/order_book.cpp
     src/order_flow.cpp
+    src/sim_base.cpp
     src/simulator.cpp
+    src/strategies/fixed_spread.cpp
+    src/strategies/inventory_skew.cpp
+    src/strategies/avellaneda_stoikov.cpp
+    src/strategies/as_with_signals.cpp
 )
 target_include_directories(mml PUBLIC include)
 target_compile_options(mml PRIVATE -Wall -Wextra -Wpedantic)
@@ -42,6 +47,7 @@ if(MML_BUILD_TESTS)
         tests/test_matching.cpp
         tests/test_properties.cpp
         tests/test_simulator.cpp
+        tests/test_strategies.cpp
     )
     target_link_libraries(mml_tests PRIVATE mml Catch2::Catch2WithMain)
 
@@ -57,3 +63,11 @@ if(MML_BUILD_BENCH)
     target_link_libraries(mml_bench PRIVATE mml)
     target_compile_options(mml_bench PRIVATE -O3)
 endif()
+
+# ── Evaluation runner ─────────────────────────────────────────────────────────
+add_executable(mml_eval
+    eval/run_eval.cpp
+    eval/metrics.cpp
+)
+target_include_directories(mml_eval PRIVATE eval)
+target_link_libraries(mml_eval PRIVATE mml)
