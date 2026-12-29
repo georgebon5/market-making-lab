@@ -76,7 +76,19 @@ target_link_libraries(mml_eval PRIVATE mml)
 # ── Python extension (pybind11) ───────────────────────────────────────────────
 option(MML_BUILD_PYTHON "Build pybind11 Python extension" ON)
 if(MML_BUILD_PYTHON)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
+    # Locate pybind11 cmake dir via the active Python interpreter (works on any OS)
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" -m pybind11 --cmake
+        OUTPUT_VARIABLE _pybind11_cmake_dir
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE _pybind11_result
+    )
+    if(_pybind11_result EQUAL 0 AND _pybind11_cmake_dir)
+        set(pybind11_DIR "${_pybind11_cmake_dir}")
+    endif()
     find_package(pybind11 CONFIG REQUIRED HINTS
+        "${pybind11_DIR}"
         "$ENV{HOME}/Library/Python/3.13/lib/python/site-packages/pybind11/share/cmake/pybind11"
         "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/pybind11/share/cmake/pybind11"
     )

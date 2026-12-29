@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
-  build-test-sanitize:
-    name: Build, test, sanitize (${{ matrix.os }})
+  # ── C++ unit tests with sanitizers ──────────────────────────────────────────
+  cpp-test:
+    name: C++ tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -16,11 +18,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure (Debug + sanitizers)
+      - name: Cache CMake deps
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: cmake-deps-${{ matrix.os }}-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Configure (Debug + ASan/UBSan, no Python extension)
         run: >
           cmake -B build
           -DCMAKE_BUILD_TYPE=Debug
           -DMML_SANITIZERS=ON
+          -DMML_BUILD_PYTHON=OFF
 
       - name: Build
         run: cmake --build build --parallel
@@ -28,18 +37,33 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-  benchmark:
-    name: Benchmark (Release)
+  # ── Full pipeline smoke test (Python + RL) ──────────────────────────────────
+  smoke-test:
+    name: Full pipeline smoke test
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure (Release)
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DMML_BUILD_TESTS=OFF
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
 
-      - name: Build
-        run: cmake --build build --parallel --target mml_bench
+      - name: Install Python dependencies
+        run: pip install -r python/requirements.txt
 
-      - name: Run benchmark
-        run: ./build/mml_bench
+      - name: Cache CMake deps
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: cmake-deps-ubuntu-latest-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Create results directory
+        run: mkdir -p results
+
+      - name: reproduce.sh --fast
+        env:
+          MPLBACKEND: Agg
+        run: bash reproduce.sh --fast
