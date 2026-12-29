@@ -28,9 +28,12 @@ void Simulator::push(EventPayload p, Time t) {
 Price Simulator::compute_mid() const {
     const auto bb = book_.best_bid();
     const auto ba = book_.best_ask();
+    // Only use a one-sided book as mid when it differs little from last known mid.
+    // A one-sided book that's far from last_mid_ means MM's skewed quotes have
+    // distorted it — fall back to last_mid_ to prevent rolling_vol explosion.
     if (bb && ba) return (*bb + *ba) / 2;
-    if (bb)       return *bb;
-    if (ba)       return *ba;
+    if (bb && std::abs(*bb - last_mid_) < last_mid_ / 2) return *bb;
+    if (ba && std::abs(*ba - last_mid_) < last_mid_ / 2) return *ba;
     return last_mid_;
 }
 
