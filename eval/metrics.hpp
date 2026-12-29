@@ -20,13 +20,17 @@ struct StrategyStats {
     double std_pnl   = 0.0;
     double ci95_half = 0.0;    // 1.96 * std / sqrt(n)
 
+    // PnL decomposition
+    double mean_spread_pnl    = 0.0;   // spread revenue per episode
+    double mean_adv_selection = 0.0;   // adverse selection cost per episode
+    double mean_fee_pnl       = 0.0;   // net maker rebates per episode
+
     // Risk
     double mean_drawdown    = 0.0;
     double mean_abs_inv     = 0.0;   // mean |final inventory|
 
     // Activity
     double fill_rate        = 0.0;   // fills per episode
-    double mean_spread_pnl  = 0.0;   // spread revenue per episode
 
     // Robustness
     int    n_hit_cap        = 0;     // episodes terminated by inventory cap
@@ -36,7 +40,7 @@ struct StrategyStats {
 // strategy.on_episode_start() is called by sim.run() at the start of each episode.
 StrategyStats evaluate(IStrategy& strategy, const EvalConfig& cfg);
 
-// Print a comparison table to stdout.
-void print_table(const std::vector<StrategyStats>& rows);
+// Print a comparison table to stdout. title may be nullptr.
+void print_table(const std::vector<StrategyStats>& rows, const char* title = nullptr);
 
 } // namespace mml
