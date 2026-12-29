@@ -42,9 +42,21 @@ class InventorySkewAgent:
         return 3       # hs=5
 
 class WideSpreadAgent:
-    """Always quote at hs=20 — best classical from Phase 4 sweep."""
+    """Always quote at hs=20 — fixed-spread equivalent of best Phase 4 sweep result."""
     name = "FixedSpread(hs=20)"
     def __call__(self, obs): return 6   # action 6 = hs=20
+
+class InventorySkewWideAgent:
+    """InventorySkew with wide base spread: hs=20 when flat, widens to hs=30 when skewed.
+    Mirrors the C++ InventorySkewStrategy(hs=20) logic using the available action space.
+    obs[1] = inv_frac ∈ [-1, 1].
+    """
+    name = "InvSkew(hs=20)"
+    def __call__(self, obs):
+        inv_frac = float(obs[1])
+        if abs(inv_frac) > 0.5:
+            return 7   # hs=30 — wider to unwind large inventory
+        return 6       # hs=20 — base wide spread
 
 # ── PPO agent ─────────────────────────────────────────────────────────────────
 
@@ -136,6 +148,7 @@ def main():
         FixedSpreadAgent(),
         InventorySkewAgent(),
         WideSpreadAgent(),
+        InventorySkewWideAgent(),
         PPOAgent(model_path),
     ]
 
