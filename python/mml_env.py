@@ -64,6 +64,7 @@ class MMLGymEnv(gym.Env):
         if done:
             info["pnl_ticks"]           = result.pnl_ticks
             info["fill_count"]          = result.fill_count
+            info["final_inventory"]     = result.final_inventory
             info["max_drawdown"]        = result.max_drawdown
             info["spread_pnl_ticks"]    = result.spread_pnl_ticks
             info["adv_selection_ticks"] = result.adv_selection_ticks
