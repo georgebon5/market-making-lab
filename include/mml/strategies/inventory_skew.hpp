@@ -14,9 +14,12 @@ public:
         double skew_per_unit  = 0.2;  // ticks to shift per unit of inventory
     };
 
-    explicit InventorySkewStrategy(Params p = {}) : p_(p) {}
+    InventorySkewStrategy() : p_() {}
+    explicit InventorySkewStrategy(Params p) : p_(p) {}
 
-    std::string name() const override { return "InventorySkew"; }
+    std::string name() const override {
+        return name_override_.empty() ? "InventorySkew" : name_override_;
+    }
 
     std::vector<Action> on_wakeup(const MarketState& state,
                                   std::vector<OrderId>& live) override;
