@@ -63,7 +63,7 @@ double Simulator::current_pnl() const {
 
 // ── Fill accounting ───────────────────────────────────────────────────────────
 
-void Simulator::on_mm_fill(const Fill& fill, bool is_maker) {
+void Simulator::on_mm_fill(const Fill& fill, bool is_maker, bool is_informed) {
     const bool mm_sold = is_maker
         ? (fill.aggressor_side == Side::Buy)   // MM passive sell
         : (fill.aggressor_side == Side::Sell);  // MM aggressive buy... shouldn't happen
@@ -78,8 +78,10 @@ void Simulator::on_mm_fill(const Fill& fill, bool is_maker) {
 
     // Fee/rebate applied to notional
     const double notional = static_cast<double>(fill.price) * fill.qty;
-    mm_cash_ += is_maker ? cfg_.maker_rebate * notional
-                         : -cfg_.taker_fee   * notional;
+    const double fee = is_maker ? cfg_.maker_rebate * notional
+                                : -cfg_.taker_fee   * notional;
+    mm_cash_  += fee;
+    fee_pnl_  += fee;
 
     // Spread PnL: revenue from quoting (positive = good for MM)
     const Price mid = compute_mid();
@@ -87,6 +89,14 @@ void Simulator::on_mm_fill(const Fill& fill, bool is_maker) {
         ? static_cast<double>(fill.price - mid)
         : static_cast<double>(mid - fill.price);
     spread_pnl_ += sp * fill.qty;
+
+    // Adverse selection: cost of trading against someone who knows true value
+    if (is_informed) {
+        const double adv = mm_sold
+            ? static_cast<double>(true_value_ - fill.price) * fill.qty  // sold too cheap
+            : static_cast<double>(fill.price - true_value_) * fill.qty; // bought too dear
+        adv_selection_ += adv;
+    }
 
     ++fill_count_;
     qty_filled_ += fill.qty;
@@ -129,7 +139,7 @@ void Simulator::process_informed(Time t) {
         auto fills = book_.add(*maybe);
         for (const auto& f : fills) {
             if (mm_live_.count(f.passive_id)) {
-                on_mm_fill(f, /*is_maker=*/true);
+                on_mm_fill(f, /*is_maker=*/true, /*is_informed=*/true);
                 if (!book_.contains(f.passive_id)) mm_live_.erase(f.passive_id);
             }
         }
@@ -233,6 +243,8 @@ EpisodeResult Simulator::run(IStrategy& strategy) {
     peak_pnl_             = 0.0;
     max_drawdown_         = 0.0;
     spread_pnl_           = 0.0;
+    adv_selection_        = 0.0;
+    fee_pnl_              = 0.0;
     fill_count_           = 0;
     qty_filled_           = 0;
     mid_hist_.clear();
@@ -270,14 +282,16 @@ EpisodeResult Simulator::run(IStrategy& strategy) {
 EpisodeResult Simulator::make_result() const {
     const double pnl = mm_cash_ + mm_inventory_ * static_cast<double>(compute_mid());
     EpisodeResult r{};
-    r.pnl_ticks        = pnl;
-    r.cash_ticks       = mm_cash_;
-    r.final_inventory  = mm_inventory_;
-    r.fill_count       = fill_count_;
-    r.qty_filled       = qty_filled_;
-    r.max_drawdown     = max_drawdown_;
-    r.spread_pnl_ticks = spread_pnl_;
-    r.hit_cap          = hit_cap_;
+    r.pnl_ticks           = pnl;
+    r.cash_ticks          = mm_cash_;
+    r.final_inventory     = mm_inventory_;
+    r.fill_count          = fill_count_;
+    r.qty_filled          = qty_filled_;
+    r.max_drawdown        = max_drawdown_;
+    r.spread_pnl_ticks    = spread_pnl_;
+    r.adv_selection_ticks = adv_selection_;
+    r.fee_pnl_ticks       = fee_pnl_;
+    r.hit_cap             = hit_cap_;
     return r;
 }
 

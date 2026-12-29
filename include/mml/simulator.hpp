@@ -33,14 +33,16 @@ struct SimConfig {
 // ── Per-episode results ───────────────────────────────────────────────────────
 
 struct EpisodeResult {
-    double   pnl_ticks;        // mark-to-market at end: cash + inventory × mid
-    double   cash_ticks;       // cash component (excludes inventory position)
+    double   pnl_ticks;           // mark-to-market at end: cash + inventory × mid
+    double   cash_ticks;          // cash component (excludes inventory position)
     int64_t  final_inventory;
-    int64_t  fill_count;       // MM fills (passive)
+    int64_t  fill_count;          // MM fills (passive)
     Qty      qty_filled;
-    double   max_drawdown;     // peak-to-trough of running pnl_ticks
-    double   spread_pnl_ticks; // sum of (quote_mid − fill_price)*sign per fill
-    bool     hit_cap;          // episode terminated by inventory cap
+    double   max_drawdown;        // peak-to-trough of running pnl_ticks
+    double   spread_pnl_ticks;    // sum of (fill_price − mid)*sign per fill
+    double   adv_selection_ticks; // losses to informed traders: Σ |V − fill_price| × qty
+    double   fee_pnl_ticks;       // net maker rebates earned (always ≥ 0 for passive MM)
+    bool     hit_cap;             // episode terminated by inventory cap
 };
 
 // ── Simulator ─────────────────────────────────────────────────────────────────
@@ -86,6 +88,8 @@ private:
     double   peak_pnl_;
     double   max_drawdown_;
     double   spread_pnl_;
+    double   adv_selection_;   // accumulated adverse selection cost
+    double   fee_pnl_;         // accumulated maker rebates
     int64_t  fill_count_;
     Qty      qty_filled_;
 
@@ -107,7 +111,7 @@ private:
     void  update_mid(Price mid);
     double current_pnl() const;
 
-    void on_mm_fill(const Fill& fill, bool is_maker);
+    void on_mm_fill(const Fill& fill, bool is_maker, bool is_informed = false);
 
     void process_noise(Time t);
     void process_informed(Time t);
