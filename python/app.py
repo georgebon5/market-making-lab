@@ -25,242 +25,104 @@ st.set_page_config(
 # ── CSS ───────────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 
-/* ── Scrollbar ─────────────────────────────────── */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
 
-/* ── Main layout ───────────────────────────────── */
-.main { background: #f8fafc; }
-.main .block-container { padding: 1.5rem 2.5rem 4rem; max-width: 1400px; }
+.main { background: #fff; }
+.main .block-container { padding: 2rem 2.5rem 4rem; max-width: 1300px; }
 
-/* ── Sidebar ───────────────────────────────────── */
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #060d1a 0%, #0f172a 50%, #111827 100%);
-    border-right: 1px solid rgba(255,255,255,0.04);
-}
-[data-testid="stSidebar"] * { color: #cbd5e1 !important; }
-[data-testid="stSidebar"] .stRadio > div { gap: 3px; }
+/* Sidebar */
+[data-testid="stSidebar"] { background: #0f172a; border-right: 1px solid #1e293b; }
+[data-testid="stSidebar"] * { color: #94a3b8 !important; }
+[data-testid="stSidebar"] .stRadio > div { gap: 2px; }
 [data-testid="stSidebar"] .stRadio label {
-    padding: 10px 14px; border-radius: 9px; font-size: 14px;
-    font-weight: 500; transition: all 0.15s; cursor: pointer;
-    border: 1px solid transparent;
+    padding: 9px 12px; border-radius: 7px; font-size: 14px;
+    font-weight: 500; transition: background 0.1s; cursor: pointer;
 }
-[data-testid="stSidebar"] .stRadio label:hover {
-    background: rgba(255,255,255,0.07);
-    border-color: rgba(255,255,255,0.08);
-}
+[data-testid="stSidebar"] .stRadio label:hover { background: rgba(255,255,255,0.05); }
 [data-testid="stSidebar"] label:has(input[type="radio"]:checked) {
-    background: rgba(76,114,176,0.2) !important;
-    border-color: rgba(76,114,176,0.35) !important;
-    color: white !important;
+    background: rgba(76,114,176,0.18) !important;
 }
 [data-testid="stSidebar"] label:has(input[type="radio"]:checked) * {
-    color: white !important; font-weight: 600 !important;
+    color: #e2e8f0 !important; font-weight: 600 !important;
 }
-[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.07); margin: 12px 0; }
+[data-testid="stSidebar"] hr { border-color: #1e293b; margin: 10px 0; }
 
-/* ── Animations ────────────────────────────────── */
-@keyframes livepulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); opacity: 1; }
-    60%       { box-shadow: 0 0 0 7px rgba(239,68,68,0); opacity: 0.8; }
-}
-@keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-@keyframes shimmer {
-    0%   { background-position: -400px 0; }
-    100% { background-position: 400px 0; }
-}
+/* Live dot */
+@keyframes livepulse { 0%,100%{opacity:1} 60%{opacity:0.4} }
+.live-dot { display:inline-block; width:7px; height:7px; background:#ef4444;
+    border-radius:50%; animation:livepulse 1.4s ease-in-out infinite; vertical-align:middle; }
+.live-badge { display:inline-flex; align-items:center; gap:6px; background:#fef2f2;
+    border:1px solid #fecaca; border-radius:6px; padding:4px 10px;
+    font-size:11px; font-weight:700; color:#dc2626; }
 
-/* ── Live indicator ────────────────────────────── */
-.live-dot {
-    display: inline-block; width: 9px; height: 9px;
-    background: #ef4444; border-radius: 50%;
-    animation: livepulse 1.6s ease-in-out infinite;
-    vertical-align: middle; flex-shrink: 0;
-}
-.live-badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
-    border-radius: 20px; padding: 5px 13px;
-    font-size: 12px; font-weight: 700; color: #ef4444; letter-spacing: 0.08em;
-    animation: fadein 0.3s ease;
-}
+/* Page header */
+.ph { padding: 28px 0 20px; margin-bottom: 24px; border-bottom: 1px solid #f1f5f9; }
+.ph-title { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; margin: 0 0 6px; }
+.ph-sub { font-size: 14px; color: #6b7280; margin: 0 0 12px; line-height: 1.6; max-width: 580px; }
+.ph-tag { display:inline-block; background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:5px; padding:3px 9px; font-size:11px; color:#374151;
+    margin:0 3px 3px 0; font-weight:500; }
 
-/* ── Hero section ──────────────────────────────── */
-.hero {
-    background: linear-gradient(140deg, #0a1628 0%, #132040 40%, #0c3a5c 75%, #0a4a6e 100%);
-    border-radius: 22px; padding: 56px 52px 48px;
-    margin-bottom: 32px; position: relative; overflow: hidden;
-    box-shadow: 0 24px 60px rgba(10,22,40,0.28), 0 1px 0 rgba(255,255,255,0.04) inset;
-    border: 1px solid rgba(255,255,255,0.05);
-}
-.hero::before {
-    content: ''; position: absolute; top: -30%; right: -5%;
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, rgba(76,114,176,0.22) 0%, transparent 65%);
-    pointer-events: none;
-}
-.hero::after {
-    content: ''; position: absolute; bottom: -40%; left: 10%;
-    width: 380px; height: 380px;
-    background: radial-gradient(circle, rgba(13,148,136,0.14) 0%, transparent 60%);
-    pointer-events: none;
-}
-.hero-sm { padding: 34px 52px 30px; margin-bottom: 24px; }
-.hero-title {
-    font-size: 48px; font-weight: 900; color: white;
-    letter-spacing: -2px; line-height: 1.08; position: relative;
-}
-.hero-sm .hero-title { font-size: 34px; letter-spacing: -1px; }
-.hero-sub {
-    font-size: 17px; color: #94a3b8; margin-top: 14px;
-    line-height: 1.7; max-width: 640px; position: relative;
-}
-.hero-sm .hero-sub { font-size: 14.5px; }
-.hero-tag {
-    display: inline-block;
-    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 20px;
-    padding: 5px 14px; font-size: 11.5px; font-weight: 500;
-    margin: 4px 4px 0 0; letter-spacing: 0.03em; position: relative;
-    transition: background 0.15s;
-}
-.hero-tag:hover { background: rgba(255,255,255,0.14); }
+/* KPI strip */
+.kpi-row { display:flex; border:1px solid #e8edf3; border-radius:10px;
+    overflow:hidden; margin: 0 0 28px; }
+.kpi { flex:1; min-width:100px; padding:14px 18px; border-right:1px solid #e8edf3; }
+.kpi:last-child { border-right:none; }
+.kpi-val { display:block; font-size:20px; font-weight:800; color:#0f172a; letter-spacing:-0.3px; }
+.kpi-lbl { display:block; font-size:11px; color:#9ca3af; margin-top:2px; }
 
-/* ── Stat row inside hero ──────────────────────── */
-.stat-row { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; position: relative; }
-.stat-card {
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
-    border-top: 2px solid rgba(76,114,176,0.5);
-    border-radius: 14px; padding: 18px 20px; min-width: 110px; flex: 1;
-    transition: background 0.2s, transform 0.2s, border-top-color 0.2s;
-    animation: fadein 0.4s ease both;
-}
-.stat-card:hover {
-    background: rgba(255,255,255,0.12); transform: translateY(-2px);
-    border-top-color: rgba(76,114,176,0.9);
-}
-.stat-label { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
-.stat-val { font-size: 24px; font-weight: 800; color: white; margin: 6px 0 3px; letter-spacing: -0.5px; }
-.stat-note { font-size: 10.5px; color: #475569; }
+/* Section header */
+.sh { display:flex; align-items:center; gap:9px; font-size:15px; font-weight:700;
+    color:#0f172a; margin:28px 0 14px; }
+.sh-bar { width:3px; height:16px; background:#4C72B0; border-radius:2px; flex-shrink:0; }
+.sh-sm { font-size:13.5px; margin:18px 0 10px; }
+.sh-sm .sh-bar { height:14px; }
 
-/* ── Section header ────────────────────────────── */
-.sh {
-    display: flex; align-items: center; gap: 11px;
-    font-size: 19px; font-weight: 700; color: #0f172a;
-    margin: 36px 0 18px; animation: fadein 0.3s ease;
-}
-.sh-bar {
-    width: 4px; height: 22px; flex-shrink: 0; border-radius: 3px;
-    background: linear-gradient(180deg, #4C72B0 0%, #1d4ed8 100%);
-    box-shadow: 0 2px 8px rgba(76,114,176,0.4);
-}
-.sh-sm { font-size: 15px; margin: 22px 0 12px; }
-.sh-sm .sh-bar { height: 17px; }
+/* Finding cards */
+.finding { border-left:3px solid; padding:14px 16px; margin-bottom:9px;
+    border-radius:0 7px 7px 0; border-top:1px solid; border-right:1px solid; border-bottom:1px solid; }
+.finding.blue  { border-color:#dbeafe; border-left-color:#3b82f6; background:#fafcff; }
+.finding.green { border-color:#d1fae5; border-left-color:#10b981; background:#fafdfb; }
+.finding.amber { border-color:#fde68a; border-left-color:#f59e0b; background:#fffef8; }
+.finding.red   { border-color:#fee2e2; border-left-color:#ef4444; background:#fffafa; }
+.finding-title { font-weight:700; font-size:13.5px; color:#111827; margin-bottom:5px; }
+.finding-body  { font-size:13px; color:#4b5563; line-height:1.6; margin:0; }
 
-/* ── Finding cards ─────────────────────────────── */
-.finding {
-    border-radius: 13px; padding: 18px 20px 16px;
-    border: 1px solid; border-left-width: 4px !important;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
-    transition: transform 0.15s, box-shadow 0.15s;
-    animation: fadein 0.35s ease both;
-}
-.finding.blue  { border-color: #bfdbfe; border-left-color: #3b82f6 !important; background: #f0f7ff; }
-.finding.green { border-color: #bbf7d0; border-left-color: #10b981 !important; background: #f0fdf6; }
-.finding.amber { border-color: #fde68a; border-left-color: #f59e0b !important; background: #fffdf0; }
-.finding.red   { border-color: #fecaca; border-left-color: #ef4444 !important; background: #fff5f5; }
-.finding:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-.finding-title { font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 6px; }
-.finding-body  { font-size: 13.5px; color: #4b5563; line-height: 1.65; margin: 0; }
+/* Metric cards */
+[data-testid="stMetric"] { background:white; border-radius:9px; padding:14px 16px;
+    border:1px solid #e8edf3; box-shadow:none; }
+[data-testid="stMetricLabel"] { font-size:11px !important; color:#6b7280 !important;
+    font-weight:600 !important; text-transform:uppercase; letter-spacing:0.05em; }
+[data-testid="stMetricValue"] { font-size:22px !important; font-weight:800 !important; color:#0f172a !important; }
+[data-testid="stMetricDelta"] { font-size:11px !important; }
 
-/* ── Metric cards ──────────────────────────────── */
-[data-testid="stMetric"] {
-    background: white; border-radius: 14px; padding: 20px 22px;
-    border: 1px solid #e8edf3;
-    box-shadow: 0 2px 12px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04);
-    border-top: 4px solid #4C72B0;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-[data-testid="stMetric"]:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(76,114,176,0.14), 0 2px 6px rgba(15,23,42,0.06);
-}
-[data-testid="stMetricLabel"] {
-    font-size: 11px !important; color: #6b7280 !important;
-    font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.06em;
-}
-[data-testid="stMetricValue"] {
-    font-size: 26px !important; font-weight: 800 !important;
-    color: #0f172a !important; letter-spacing: -0.5px;
-}
-[data-testid="stMetricDelta"] { font-size: 12px !important; }
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] { gap:0; border-bottom:1px solid #e8edf3; }
+.stTabs [data-baseweb="tab"] { background:transparent; font-weight:500; font-size:13.5px;
+    padding:9px 20px; color:#6b7280; border-radius:0; }
+.stTabs [data-baseweb="tab"]:hover { color:#111827; }
+.stTabs [aria-selected="true"] { background:transparent !important; color:#4C72B0 !important;
+    border-bottom:2px solid #4C72B0 !important; font-weight:600 !important; margin-bottom:-1px; }
 
-/* ── Tabs ──────────────────────────────────────── */
-.stTabs [data-baseweb="tab-list"] { gap: 2px; border-bottom: 2px solid #e8edf3; padding-bottom: 0; }
-.stTabs [data-baseweb="tab"] {
-    background: transparent; border-radius: 8px 8px 0 0;
-    font-weight: 500; font-size: 14px; padding: 10px 22px; color: #6b7280;
-    transition: color 0.15s;
-}
-.stTabs [data-baseweb="tab"]:hover { color: #111827; }
-.stTabs [aria-selected="true"] {
-    background: transparent !important; color: #4C72B0 !important;
-    border-bottom: 2px solid #4C72B0 !important; font-weight: 700 !important;
-    margin-bottom: -2px;
-}
+/* Buttons */
+button[kind="primary"] { background:#4C72B0 !important; border-radius:7px !important;
+    font-weight:600 !important; border:none !important; box-shadow:none !important; }
+button[kind="primary"]:hover { background:#3b5fa0 !important; }
 
-/* ── Buttons ───────────────────────────────────── */
-button[kind="primary"] {
-    background: linear-gradient(135deg, #4C72B0 0%, #1d4ed8 100%) !important;
-    border-radius: 10px !important; font-weight: 600 !important;
-    border: none !important; letter-spacing: 0.01em;
-    box-shadow: 0 4px 14px rgba(76,114,176,0.35) !important;
-    transition: all 0.2s !important;
-}
-button[kind="primary"]:hover {
-    box-shadow: 0 6px 20px rgba(76,114,176,0.5) !important;
-    transform: translateY(-1px) !important;
-}
-button[kind="primary"]:active { transform: translateY(0) !important; }
+/* Progress bar */
+[data-testid="stProgressBar"] > div > div { background:#4C72B0 !important; border-radius:3px !important; }
 
-/* ── Dataframe ─────────────────────────────────── */
-[data-testid="stDataFrame"] {
-    border-radius: 12px; overflow: hidden;
-    border: 1px solid #e8edf3;
-    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
-}
-
-/* ── Progress bar ──────────────────────────────── */
-[data-testid="stProgressBar"] > div > div {
-    background: linear-gradient(90deg, #4C72B0, #2563eb) !important;
-    border-radius: 4px !important;
-}
-
-/* ── Divider ───────────────────────────────────── */
-hr { border-color: #edf2f7; margin: 24px 0; }
-
-/* ── Alert boxes ───────────────────────────────── */
-[data-testid="stAlert"] { border-radius: 10px !important; }
-
-/* ── Selectbox / input polish ──────────────────── */
+/* Misc */
+hr { border-color:#f1f5f9; margin:20px 0; }
+[data-testid="stAlert"] { border-radius:8px !important; }
+[data-testid="stDataFrame"] { border-radius:8px; border:1px solid #e8edf3; }
 [data-testid="stSelectbox"] > div > div,
-[data-testid="stNumberInput"] > div > div {
-    border-radius: 9px !important;
-    border-color: #d1d9e0 !important;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-[data-testid="stSelectbox"] > div > div:focus-within,
-[data-testid="stNumberInput"] > div > div:focus-within {
-    border-color: #4C72B0 !important;
-    box-shadow: 0 0 0 3px rgba(76,114,176,0.15) !important;
-}
+[data-testid="stNumberInput"] > div > div { border-radius:7px !important; border-color:#d1d9e0 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -426,46 +288,23 @@ with st.sidebar:
 if page == "🏠  Home":
 
     st.markdown("""
-<div class="hero">
-  <div class="hero-title">Market Making Lab</div>
-  <div class="hero-sub">
-    When does RL market making outperform a well-tuned classical strategy?
-    An honest answer — including the negative result.
+<div class="ph">
+  <div class="ph-title">Market Making Lab</div>
+  <div class="ph-sub">When does RL market making outperform a well-tuned classical strategy? An honest answer — including the negative result.</div>
+  <div>
+    <span class="ph-tag">C++20</span>
+    <span class="ph-tag">pybind11</span>
+    <span class="ph-tag">PPO · Stable-Baselines3</span>
+    <span class="ph-tag">Limit Order Book</span>
+    <span class="ph-tag">Adverse Selection</span>
   </div>
-  <div style="margin-top:16px;position:relative">
-    <span class="hero-tag">C++20</span>
-    <span class="hero-tag">pybind11</span>
-    <span class="hero-tag">PPO (Stable-Baselines3)</span>
-    <span class="hero-tag">Limit Order Book</span>
-    <span class="hero-tag">Adverse Selection</span>
-  </div>
-  <div class="stat-row">
-    <div class="stat-card">
-      <div class="stat-label">PPO Mean PnL</div>
-      <div class="stat-val">+6,151</div>
-      <div class="stat-note">ticks / episode</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Sharpe Ratio</div>
-      <div class="stat-val">1.57</div>
-      <div class="stat-note">highest of all strategies</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Training Budget</div>
-      <div class="stat-val">5k eps</div>
-      <div class="stat-note">× 5 seeds × 4 envs</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Positive p10</div>
-      <div class="stat-val">+1,657</div>
-      <div class="stat-note">only PPO never loses</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">C++ Tests</div>
-      <div class="stat-val">48</div>
-      <div class="stat-note">60,000+ assertions</div>
-    </div>
-  </div>
+</div>
+<div class="kpi-row">
+  <div class="kpi"><span class="kpi-val">+6,151</span><span class="kpi-lbl">PPO mean PnL (ticks)</span></div>
+  <div class="kpi"><span class="kpi-val">1.57</span><span class="kpi-lbl">Sharpe — best of all</span></div>
+  <div class="kpi"><span class="kpi-val">5k × 5</span><span class="kpi-lbl">episodes × seeds</span></div>
+  <div class="kpi"><span class="kpi-val">+1,657</span><span class="kpi-lbl">p10 — only PPO positive</span></div>
+  <div class="kpi"><span class="kpi-val">48</span><span class="kpi-lbl">C++ unit tests</span></div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -587,10 +426,9 @@ if page == "🏠  Home":
 elif page == "📊  Results":
 
     st.markdown("""
-<div class="hero hero-sm">
-  <div class="hero-title">Results</div>
-  <div class="hero-sub">All numbers are real — no cherry-picking.
-  Test seeds 5000–5199 are disjoint from calibration (0–49) and RL training seeds.</div>
+<div class="ph">
+  <div class="ph-title">Results</div>
+  <div class="ph-sub">All numbers are real — no cherry-picking. Test seeds 5000–5199 are disjoint from calibration (0–49) and RL training seeds.</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -747,36 +585,33 @@ elif page == "📊  Results":
                 yaxis=dict(title="10th percentile PnL", tickformat=","), height=320)
             st.plotly_chart(fig_p10, width="stretch")
 
-        # Champion cards strip
+        # Champion strip
         st.markdown("""
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px">
-  <div style="flex:1;min-width:150px;background:#f0fdf4;border:1px solid #bbf7d0;
-       border-top:3px solid #10b981;border-radius:12px;padding:14px 18px">
-    <div style="font-size:10px;font-weight:700;color:#059669;text-transform:uppercase;
-         letter-spacing:0.08em;margin-bottom:4px">🏆 Best Sharpe</div>
-    <div style="font-size:17px;font-weight:800;color:#111827">PPO (best)</div>
-    <div style="font-size:13px;color:#6b7280;margin-top:2px">1.57 vs 1.10</div>
+<div style="display:flex;gap:1px;border:1px solid #e8edf3;border-radius:9px;
+     overflow:hidden;margin:20px 0 8px;background:#e8edf3">
+  <div style="flex:1;background:#fff;padding:14px 18px">
+    <div style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;
+         letter-spacing:0.07em;margin-bottom:4px">Best Sharpe</div>
+    <div style="font-size:15px;font-weight:700;color:#0f172a">PPO (best)</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:2px">1.57 vs 1.10</div>
   </div>
-  <div style="flex:1;min-width:150px;background:#eff6ff;border:1px solid #bfdbfe;
-       border-top:3px solid #3b82f6;border-radius:12px;padding:14px 18px">
-    <div style="font-size:10px;font-weight:700;color:#2563eb;text-transform:uppercase;
-         letter-spacing:0.08em;margin-bottom:4px">💰 Best Mean PnL</div>
-    <div style="font-size:17px;font-weight:800;color:#111827">InvSkew(hs=20)</div>
-    <div style="font-size:13px;color:#6b7280;margin-top:2px">+7,502 ticks</div>
+  <div style="flex:1;background:#fff;padding:14px 18px">
+    <div style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;
+         letter-spacing:0.07em;margin-bottom:4px">Best Mean PnL</div>
+    <div style="font-size:15px;font-weight:700;color:#0f172a">InvSkew(hs=20)</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:2px">+7,502 ticks</div>
   </div>
-  <div style="flex:1;min-width:150px;background:#fefce8;border:1px solid #fde68a;
-       border-top:3px solid #f59e0b;border-radius:12px;padding:14px 18px">
-    <div style="font-size:10px;font-weight:700;color:#d97706;text-transform:uppercase;
-         letter-spacing:0.08em;margin-bottom:4px">🛡 Lowest Drawdown</div>
-    <div style="font-size:17px;font-weight:800;color:#111827">PPO (best)</div>
-    <div style="font-size:13px;color:#6b7280;margin-top:2px">5,498 vs 10,378</div>
+  <div style="flex:1;background:#fff;padding:14px 18px">
+    <div style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;
+         letter-spacing:0.07em;margin-bottom:4px">Lowest Drawdown</div>
+    <div style="font-size:15px;font-weight:700;color:#0f172a">PPO (best)</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:2px">5,498 vs 10,378</div>
   </div>
-  <div style="flex:1;min-width:150px;background:#fdf2f8;border:1px solid #f5d0fe;
-       border-top:3px solid #a855f7;border-radius:12px;padding:14px 18px">
-    <div style="font-size:10px;font-weight:700;color:#9333ea;text-transform:uppercase;
-         letter-spacing:0.08em;margin-bottom:4px">📊 Positive p10</div>
-    <div style="font-size:17px;font-weight:800;color:#111827">PPO only ★</div>
-    <div style="font-size:13px;color:#6b7280;margin-top:2px">+1,657 (others: negative)</div>
+  <div style="flex:1;background:#fff;padding:14px 18px">
+    <div style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;
+         letter-spacing:0.07em;margin-bottom:4px">Positive p10</div>
+    <div style="font-size:15px;font-weight:700;color:#0f172a">PPO only</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:2px">+1,657 (others: negative)</div>
   </div>
 </div>
 """, unsafe_allow_html=True)
@@ -795,10 +630,9 @@ elif page == "📊  Results":
 elif page == "🎮  Live Demo":
 
     st.markdown("""
-<div class="hero hero-sm">
-  <div class="hero-title">Live Demo</div>
-  <div class="hero-sub">Run any strategy on the C++ simulator and watch mid-price, inventory, and PnL evolve step-by-step.
-  Same seed = same market events, different strategy decisions.</div>
+<div class="ph">
+  <div class="ph-title">Live Demo</div>
+  <div class="ph-sub">Run any strategy on the C++ simulator and watch mid-price, inventory, and PnL evolve. Same seed = same market events, different strategy decisions.</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -1031,12 +865,9 @@ elif page == "🎮  Live Demo":
 elif page == "⚡  Live Sim":
 
     st.markdown("""
-<div class="hero hero-sm">
-  <div class="hero-title">Live Simulation</div>
-  <div class="hero-sub">
-    Watch the market unfold step-by-step — noise traders, informed traders, and news events
-    all generated by the C++ simulator in real time. Choose your strategy and speed.
-  </div>
+<div class="ph">
+  <div class="ph-title">Live Simulation</div>
+  <div class="ph-sub">Watch the market unfold step-by-step — noise traders, informed traders, and news events generated by the C++ simulator in real time.</div>
 </div>
 """, unsafe_allow_html=True)
 
