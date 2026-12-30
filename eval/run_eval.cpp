@@ -3,6 +3,8 @@
 #include "mml/strategies/inventory_skew.hpp"
 #include "mml/strategies/avellaneda_stoikov.hpp"
 #include "mml/strategies/as_with_signals.hpp"
+#include "mml/strategies/asymmetric_skew.hpp"
+#include "mml/strategies/momentum.hpp"
 #include <cstdio>
 #include <vector>
 
@@ -34,13 +36,16 @@ static void run_scenario(const char* label,
     sig.max_vol_factor = 3.0;
     mml::ASWithSignalsStrategy s4(sig);
 
+    mml::AsymmetricSkewStrategy  s5({20, 1.0, 10, 200});
+    mml::MomentumStrategy        s6({15, 5, 8.0, 0.2, 10});
+
     mml::EvalConfig eval;
     eval.n_episodes = n_episodes;
     eval.base_seed  = base_seed;
     eval.sim_cfg    = sim_cfg;
 
     std::vector<mml::StrategyStats> results;
-    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s4};
+    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s4, &s5, &s6};
     for (mml::IStrategy* s : strategies) {
         std::printf("  evaluating %-22s ...", s->name().c_str());
         std::fflush(stdout);
