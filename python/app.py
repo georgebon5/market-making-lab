@@ -61,18 +61,20 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
     font-size:11px; font-weight:700; color:#dc2626; }
 
 /* Page header */
-.ph { padding: 28px 0 20px; margin-bottom: 24px; border-bottom: 1px solid #f1f5f9; }
+.ph { padding: 28px 0 20px; margin-bottom: 24px; border-left: 3px solid #4C72B0; padding-left: 16px; }
 .ph-title { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; margin: 0 0 6px; }
 .ph-sub { font-size: 14px; color: #6b7280; margin: 0 0 12px; line-height: 1.6; max-width: 580px; }
 .ph-tag { display:inline-block; background:#f8fafc; border:1px solid #e2e8f0;
-    border-radius:5px; padding:3px 9px; font-size:11px; color:#374151;
-    margin:0 3px 3px 0; font-weight:500; }
+    border-radius:4px; padding:2px 8px; font-size:11px; color:#374151;
+    margin:0 3px 3px 0; font-weight:500; letter-spacing:0.01em; }
 
 /* KPI strip */
-.kpi-row { display:flex; border:1px solid #e8edf3; border-radius:10px;
-    overflow:hidden; margin: 0 0 28px; }
-.kpi { flex:1; min-width:100px; padding:14px 18px; border-right:1px solid #e8edf3; }
+.kpi-row { display:flex; border:1px solid #e2e8f0; border-top:2px solid #4C72B0;
+    border-radius:0 0 9px 9px; overflow:hidden; margin: 0 0 28px; }
+.kpi { flex:1; min-width:100px; padding:14px 18px; border-right:1px solid #e8edf3;
+    transition: background 0.1s; }
 .kpi:last-child { border-right:none; }
+.kpi:hover { background: #f8faff; }
 .kpi-val { display:block; font-size:20px; font-weight:800; color:#0f172a; letter-spacing:-0.3px; }
 .kpi-lbl { display:block; font-size:11px; color:#9ca3af; margin-top:2px; }
 
@@ -84,14 +86,14 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 .sh-sm .sh-bar { height:14px; }
 
 /* Finding cards */
-.finding { border-left:3px solid; padding:14px 16px; margin-bottom:9px;
-    border-radius:0 7px 7px 0; border-top:1px solid; border-right:1px solid; border-bottom:1px solid; }
-.finding.blue  { border-color:#dbeafe; border-left-color:#3b82f6; background:#fafcff; }
-.finding.green { border-color:#d1fae5; border-left-color:#10b981; background:#fafdfb; }
-.finding.amber { border-color:#fde68a; border-left-color:#f59e0b; background:#fffef8; }
-.finding.red   { border-color:#fee2e2; border-left-color:#ef4444; background:#fffafa; }
-.finding-title { font-weight:700; font-size:13.5px; color:#111827; margin-bottom:5px; }
-.finding-body  { font-size:13px; color:#4b5563; line-height:1.6; margin:0; }
+.finding { border-left:3px solid; padding:13px 15px; margin-bottom:8px;
+    border-radius:0 8px 8px 0; border-top:1px solid; border-right:1px solid; border-bottom:1px solid; }
+.finding.blue  { border-color:#e0eeff; border-left-color:#3b82f6; background:#f7faff; }
+.finding.green { border-color:#d1fae5; border-left-color:#10b981; background:#f7fdfb; }
+.finding.amber { border-color:#fde68a; border-left-color:#f59e0b; background:#fefdf5; }
+.finding.red   { border-color:#fee2e2; border-left-color:#ef4444; background:#fef7f7; }
+.finding-title { font-weight:700; font-size:13px; color:#111827; margin-bottom:4px; }
+.finding-body  { font-size:12.5px; color:#4b5563; line-height:1.6; margin:0; }
 
 /* Metric cards */
 [data-testid="stMetric"] { background:white; border-radius:9px; padding:14px 16px;
@@ -305,6 +307,33 @@ if page == "🏠  Home":
   <div class="kpi"><span class="kpi-val">5k × 5</span><span class="kpi-lbl">episodes × seeds</span></div>
   <div class="kpi"><span class="kpi-val">+1,657</span><span class="kpi-lbl">p10 — only PPO positive</span></div>
   <div class="kpi"><span class="kpi-val">48</span><span class="kpi-lbl">C++ unit tests</span></div>
+</div>
+""", unsafe_allow_html=True)
+
+    # ── Methodology strip ─────────────────────────────────────────────────────
+    st.markdown("""
+<div style="display:flex;gap:1px;border:1px solid #e2e8f0;border-radius:9px;
+     overflow:hidden;margin:0 0 24px;background:#e2e8f0">
+  <div style="flex:1;background:#fff;padding:16px 18px">
+    <div style="font-size:10px;font-weight:700;color:#4C72B0;letter-spacing:0.08em;margin-bottom:6px">01 · C++ SIMULATOR</div>
+    <div style="font-size:13.5px;font-weight:700;color:#0f172a;margin-bottom:4px">Realistic LOB</div>
+    <div style="font-size:12px;color:#6b7280;line-height:1.5">Poisson noise traders + informed traders (edge = 2 ticks) + news jumps. 1,000 steps / episode.</div>
+  </div>
+  <div style="flex:1;background:#fff;padding:16px 18px">
+    <div style="font-size:10px;font-weight:700;color:#4C72B0;letter-spacing:0.08em;margin-bottom:6px">02 · CLASSICAL BASELINE</div>
+    <div style="font-size:13.5px;font-weight:700;color:#0f172a;margin-bottom:4px">Phase 4 sweep</div>
+    <div style="font-size:12px;color:#6b7280;line-height:1.5">FixedSpread &amp; InventorySkew across half-spreads 2–30. Best: InvSkew(hs=20) at +7,502 ticks.</div>
+  </div>
+  <div style="flex:1;background:#fff;padding:16px 18px">
+    <div style="font-size:10px;font-weight:700;color:#4C72B0;letter-spacing:0.08em;margin-bottom:6px">03 · RL AGENT</div>
+    <div style="font-size:13.5px;font-weight:700;color:#0f172a;margin-bottom:4px">PPO training</div>
+    <div style="font-size:12px;color:#6b7280;line-height:1.5">5,000 eps × 5 seeds × 4 parallel envs. Actions: sit-out or quote at hs ∈ {2,3,5,8,12,20,30}.</div>
+  </div>
+  <div style="flex:1;background:#fff;padding:16px 18px">
+    <div style="font-size:10px;font-weight:700;color:#4C72B0;letter-spacing:0.08em;margin-bottom:6px">04 · EVALUATION</div>
+    <div style="font-size:13.5px;font-weight:700;color:#0f172a;margin-bottom:4px">200 held-out eps</div>
+    <div style="font-size:12px;color:#6b7280;line-height:1.5">Seeds 5000–5199, never seen during training. Same market, same event sequences — fair comparison.</div>
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
