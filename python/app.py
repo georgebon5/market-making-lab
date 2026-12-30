@@ -737,9 +737,8 @@ elif page == "📊  Results":
                 x=names5, y=dd5, marker_color=colors5,
                 text=[f"{d:,.0f}" for d in dd5], textposition="outside",
                 hovertemplate="<b>%{x}</b><br>Drawdown: %{y:,.0f}<extra></extra>"))
-            fig_dd.update_layout(**PLOTLY_THEME,
-                yaxis=dict(title="Ticks", tickformat=","),
-                height=320, margin=dict(t=10, b=10, l=10, r=10))
+            fig_dd.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
+                yaxis=dict(title="Ticks", tickformat=","), height=320)
             st.plotly_chart(fig_dd, width="stretch")
 
         with c2:
@@ -750,8 +749,8 @@ elif page == "📊  Results":
                 text=[f"{s:.2f}" for s in sh5], textposition="outside"))
             fig_sh.add_hline(y=1.0, line_dash="dash", line_color="#94a3b8", opacity=0.5,
                              annotation_text="Sharpe = 1.0", annotation_font_size=11)
-            fig_sh.update_layout(**PLOTLY_THEME, yaxis_title="mean / std",
-                                 height=320, margin=dict(t=10, b=10, l=10, r=10))
+            fig_sh.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
+                                 yaxis_title="mean / std", height=320)
             st.plotly_chart(fig_sh, width="stretch")
 
         with c3:
@@ -762,9 +761,8 @@ elif page == "📊  Results":
                 x=names5, y=p10_5, marker_color=p10_colors,
                 text=[f"{p:+,.0f}" for p in p10_5], textposition="outside"))
             fig_p10.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
-            fig_p10.update_layout(**PLOTLY_THEME,
-                yaxis=dict(title="10th percentile PnL", tickformat=","),
-                height=320, margin=dict(t=10, b=10, l=10, r=10))
+            fig_p10.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
+                yaxis=dict(title="10th percentile PnL", tickformat=","), height=320)
             st.plotly_chart(fig_p10, width="stretch")
 
         # Champion cards strip
@@ -945,10 +943,10 @@ elif page == "🎮  Live Demo":
                     textposition="outside", marker_color=act_colors,
                     hovertemplate="<b>%{x}</b><br>%{y:.1f}% of steps<extra></extra>",
                 ))
-                fig_a.update_layout(**PLOTLY_THEME, height=280,
+                fig_a.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
+                    height=280,
                     yaxis=dict(title="% of steps", ticksuffix="%",
-                               range=[0, max(act_pct) * 1.22]),
-                    margin=dict(t=10, b=10, l=10, r=10))
+                               range=[0, max(act_pct) * 1.22]))
                 st.plotly_chart(fig_a, width="stretch")
             with stat_col:
                 st.markdown("<br>", unsafe_allow_html=True)
