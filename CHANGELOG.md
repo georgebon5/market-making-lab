@@ -8,8 +8,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `include/mml/strategies/adaptive_spread.hpp` / `src/strategies/adaptive_spread.cpp` — `AdaptiveSpreadStrategy`: inventory-skew with vol-adaptive half-spread (`base_hs + vol_factor × rolling_vol`, clamped to [min, max])
 - `python/regime_analysis.py` — splits test episodes into volatility regimes (low / med / high tertiles) and reports per-regime PnL, Sharpe, Sortino, and win-rate for every strategy; optional CSV export via `--csv`
 - `Makefile` — convenience targets for the full project lifecycle (`build`, `test`, `eval`, `train`, `stress`, `dashboard`, `lint`, `typecheck`, `fmt`, `asan`, `clean`)
+- `pyproject.toml` — centralised ruff, mypy, and pytest configuration
+- `python/tests/` — 31 unit tests for `app_utils.py` and `analysis.py` helpers (pytest)
+- `.github/workflows/python.yml` — added `Pytest` CI job alongside existing ruff + mypy
+
+### Changed
+- `eval/metrics.hpp` / `eval/metrics.cpp` — `StrategyStats` gains `p10`, `p90`, `sharpe` fields; `print_table` now shows Sharpe and p10/p90 columns
 
 ---
 
