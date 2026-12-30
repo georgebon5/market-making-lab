@@ -25,169 +25,242 @@ st.set_page_config(
 # ── CSS ───────────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 
 /* ── Scrollbar ─────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #f1f5f9; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
 /* ── Main layout ───────────────────────────────── */
-.main .block-container { padding: 1.5rem 2rem 3rem; max-width: 1400px; }
+.main { background: #f8fafc; }
+.main .block-container { padding: 1.5rem 2.5rem 4rem; max-width: 1400px; }
 
 /* ── Sidebar ───────────────────────────────────── */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #060d1a 0%, #0f172a 45%, #1a2744 100%);
-    border-right: 1px solid rgba(255,255,255,0.05);
+    background: linear-gradient(180deg, #060d1a 0%, #0f172a 50%, #111827 100%);
+    border-right: 1px solid rgba(255,255,255,0.04);
 }
-[data-testid="stSidebar"] * { color: #e2e8f0 !important; }
-[data-testid="stSidebar"] .stRadio > div { gap: 2px; }
+[data-testid="stSidebar"] * { color: #cbd5e1 !important; }
+[data-testid="stSidebar"] .stRadio > div { gap: 3px; }
 [data-testid="stSidebar"] .stRadio label {
-    padding: 10px 14px; border-radius: 8px; font-size: 14px;
-    font-weight: 500; transition: background 0.15s; cursor: pointer;
+    padding: 10px 14px; border-radius: 9px; font-size: 14px;
+    font-weight: 500; transition: all 0.15s; cursor: pointer;
+    border: 1px solid transparent;
 }
-[data-testid="stSidebar"] .stRadio label:hover { background: rgba(255,255,255,0.08); }
-[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.08); margin: 10px 0; }
+[data-testid="stSidebar"] .stRadio label:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.08);
+}
+[data-testid="stSidebar"] label:has(input[type="radio"]:checked) {
+    background: rgba(76,114,176,0.2) !important;
+    border-color: rgba(76,114,176,0.35) !important;
+    color: white !important;
+}
+[data-testid="stSidebar"] label:has(input[type="radio"]:checked) * {
+    color: white !important; font-weight: 600 !important;
+}
+[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.07); margin: 12px 0; }
+
+/* ── Animations ────────────────────────────────── */
+@keyframes livepulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); opacity: 1; }
+    60%       { box-shadow: 0 0 0 7px rgba(239,68,68,0); opacity: 0.8; }
+}
+@keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+}
+
+/* ── Live indicator ────────────────────────────── */
+.live-dot {
+    display: inline-block; width: 9px; height: 9px;
+    background: #ef4444; border-radius: 50%;
+    animation: livepulse 1.6s ease-in-out infinite;
+    vertical-align: middle; flex-shrink: 0;
+}
+.live-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 20px; padding: 5px 13px;
+    font-size: 12px; font-weight: 700; color: #ef4444; letter-spacing: 0.08em;
+    animation: fadein 0.3s ease;
+}
 
 /* ── Hero section ──────────────────────────────── */
 .hero {
-    background: linear-gradient(135deg, #0f172a 0%, #1a3461 52%, #0c4a6e 100%);
-    border-radius: 20px;
-    padding: 52px 48px 44px;
-    margin-bottom: 28px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgba(15,23,42,0.2);
+    background: linear-gradient(140deg, #0a1628 0%, #132040 40%, #0c3a5c 75%, #0a4a6e 100%);
+    border-radius: 22px; padding: 56px 52px 48px;
+    margin-bottom: 32px; position: relative; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(10,22,40,0.28), 0 1px 0 rgba(255,255,255,0.04) inset;
+    border: 1px solid rgba(255,255,255,0.05);
 }
 .hero::before {
-    content: '';
-    position: absolute; top: -40%; right: -8%;
-    width: 480px; height: 480px;
-    background: radial-gradient(circle, rgba(76,114,176,0.28) 0%, transparent 62%);
+    content: ''; position: absolute; top: -30%; right: -5%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(76,114,176,0.22) 0%, transparent 65%);
     pointer-events: none;
 }
 .hero::after {
-    content: '';
-    position: absolute; bottom: -35%; left: 15%;
-    width: 340px; height: 340px;
-    background: radial-gradient(circle, rgba(13,148,136,0.18) 0%, transparent 60%);
+    content: ''; position: absolute; bottom: -40%; left: 10%;
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(13,148,136,0.14) 0%, transparent 60%);
     pointer-events: none;
 }
-.hero-sm {
-    padding: 32px 48px 28px;
-    margin-bottom: 20px;
-}
+.hero-sm { padding: 34px 52px 30px; margin-bottom: 24px; }
 .hero-title {
-    font-size: 46px; font-weight: 800; color: white;
-    letter-spacing: -1.5px; line-height: 1.1; position: relative;
+    font-size: 48px; font-weight: 900; color: white;
+    letter-spacing: -2px; line-height: 1.08; position: relative;
 }
-.hero-sm .hero-title { font-size: 34px; }
+.hero-sm .hero-title { font-size: 34px; letter-spacing: -1px; }
 .hero-sub {
-    font-size: 17px; color: #94a3b8; margin-top: 12px;
-    line-height: 1.65; max-width: 640px; position: relative;
+    font-size: 17px; color: #94a3b8; margin-top: 14px;
+    line-height: 1.7; max-width: 640px; position: relative;
 }
 .hero-sm .hero-sub { font-size: 14.5px; }
 .hero-tag {
     display: inline-block;
-    background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9);
-    border: 1px solid rgba(255,255,255,0.18); border-radius: 20px;
-    padding: 5px 14px; font-size: 12px; font-weight: 500;
-    margin: 4px 4px 0 0; letter-spacing: 0.02em; position: relative;
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 20px;
+    padding: 5px 14px; font-size: 11.5px; font-weight: 500;
+    margin: 4px 4px 0 0; letter-spacing: 0.03em; position: relative;
+    transition: background 0.15s;
 }
+.hero-tag:hover { background: rgba(255,255,255,0.14); }
 
 /* ── Stat row inside hero ──────────────────────── */
-.stat-row { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; position: relative; }
+.stat-row { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; position: relative; }
 .stat-card {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px; padding: 18px 20px; min-width: 115px; flex: 1;
-    transition: background 0.2s;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
+    border-top: 2px solid rgba(76,114,176,0.5);
+    border-radius: 14px; padding: 18px 20px; min-width: 110px; flex: 1;
+    transition: background 0.2s, transform 0.2s, border-top-color 0.2s;
+    animation: fadein 0.4s ease both;
 }
-.stat-card:hover { background: rgba(255,255,255,0.14); }
-.stat-label {
-    font-size: 10.5px; color: #64748b; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em;
+.stat-card:hover {
+    background: rgba(255,255,255,0.12); transform: translateY(-2px);
+    border-top-color: rgba(76,114,176,0.9);
 }
-.stat-val { font-size: 23px; font-weight: 800; color: white; margin: 5px 0 2px; }
+.stat-label { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.stat-val { font-size: 24px; font-weight: 800; color: white; margin: 6px 0 3px; letter-spacing: -0.5px; }
 .stat-note { font-size: 10.5px; color: #475569; }
 
 /* ── Section header ────────────────────────────── */
 .sh {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 11px;
     font-size: 19px; font-weight: 700; color: #0f172a;
-    margin: 32px 0 16px;
+    margin: 36px 0 18px; animation: fadein 0.3s ease;
 }
 .sh-bar {
-    width: 4px; height: 22px; flex-shrink: 0; border-radius: 2px;
-    background: linear-gradient(180deg, #4C72B0, #2563eb);
+    width: 4px; height: 22px; flex-shrink: 0; border-radius: 3px;
+    background: linear-gradient(180deg, #4C72B0 0%, #1d4ed8 100%);
+    box-shadow: 0 2px 8px rgba(76,114,176,0.4);
 }
-.sh-sm { font-size: 15px; margin: 20px 0 12px; }
+.sh-sm { font-size: 15px; margin: 22px 0 12px; }
 .sh-sm .sh-bar { height: 17px; }
 
 /* ── Finding cards ─────────────────────────────── */
 .finding {
-    border-radius: 12px; padding: 18px 20px 16px;
+    border-radius: 13px; padding: 18px 20px 16px;
     border: 1px solid; border-left-width: 4px !important;
-    margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: fadein 0.35s ease both;
 }
-.finding.blue  { border-color: #bfdbfe; border-left-color: #3b82f6 !important; background: #eff6ff; }
-.finding.green { border-color: #bbf7d0; border-left-color: #10b981 !important; background: #f0fdf4; }
-.finding.amber { border-color: #fde68a; border-left-color: #f59e0b !important; background: #fffbeb; }
-.finding.red   { border-color: #fecaca; border-left-color: #ef4444 !important; background: #fef2f2; }
+.finding.blue  { border-color: #bfdbfe; border-left-color: #3b82f6 !important; background: #f0f7ff; }
+.finding.green { border-color: #bbf7d0; border-left-color: #10b981 !important; background: #f0fdf6; }
+.finding.amber { border-color: #fde68a; border-left-color: #f59e0b !important; background: #fffdf0; }
+.finding.red   { border-color: #fecaca; border-left-color: #ef4444 !important; background: #fff5f5; }
+.finding:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
 .finding-title { font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 6px; }
-.finding-body  { font-size: 13.5px; color: #475569; line-height: 1.6; margin: 0; }
+.finding-body  { font-size: 13.5px; color: #4b5563; line-height: 1.65; margin: 0; }
 
 /* ── Metric cards ──────────────────────────────── */
 [data-testid="stMetric"] {
-    background: white;
-    border-radius: 12px; padding: 20px 22px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    background: white; border-radius: 14px; padding: 20px 22px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 2px 12px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04);
     border-top: 4px solid #4C72B0;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
-[data-testid="stMetricLabel"]  { font-size: 12px !important; color: #64748b !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: 0.04em; }
-[data-testid="stMetricValue"]  { font-size: 24px !important; font-weight: 800 !important; color: #0f172a !important; }
-[data-testid="stMetricDelta"]  { font-size: 12px !important; }
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(76,114,176,0.14), 0 2px 6px rgba(15,23,42,0.06);
+}
+[data-testid="stMetricLabel"] {
+    font-size: 11px !important; color: #6b7280 !important;
+    font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.06em;
+}
+[data-testid="stMetricValue"] {
+    font-size: 26px !important; font-weight: 800 !important;
+    color: #0f172a !important; letter-spacing: -0.5px;
+}
+[data-testid="stMetricDelta"] { font-size: 12px !important; }
 
 /* ── Tabs ──────────────────────────────────────── */
-.stTabs [data-baseweb="tab-list"] { gap: 4px; border-bottom: 2px solid #e2e8f0; }
+.stTabs [data-baseweb="tab-list"] { gap: 2px; border-bottom: 2px solid #e8edf3; padding-bottom: 0; }
 .stTabs [data-baseweb="tab"] {
     background: transparent; border-radius: 8px 8px 0 0;
-    font-weight: 500; font-size: 14px; padding: 10px 20px; color: #64748b;
+    font-weight: 500; font-size: 14px; padding: 10px 22px; color: #6b7280;
+    transition: color 0.15s;
 }
-.stTabs [data-baseweb="tab"]:hover { color: #0f172a; }
+.stTabs [data-baseweb="tab"]:hover { color: #111827; }
 .stTabs [aria-selected="true"] {
     background: transparent !important; color: #4C72B0 !important;
     border-bottom: 2px solid #4C72B0 !important; font-weight: 700 !important;
+    margin-bottom: -2px;
 }
 
 /* ── Buttons ───────────────────────────────────── */
 button[kind="primary"] {
-    background: linear-gradient(135deg, #4C72B0 0%, #2563eb 100%) !important;
+    background: linear-gradient(135deg, #4C72B0 0%, #1d4ed8 100%) !important;
     border-radius: 10px !important; font-weight: 600 !important;
     border: none !important; letter-spacing: 0.01em;
-    transition: opacity 0.2s, transform 0.15s !important;
+    box-shadow: 0 4px 14px rgba(76,114,176,0.35) !important;
+    transition: all 0.2s !important;
 }
-button[kind="primary"]:hover { opacity: 0.9 !important; transform: translateY(-1px) !important; }
+button[kind="primary"]:hover {
+    box-shadow: 0 6px 20px rgba(76,114,176,0.5) !important;
+    transform: translateY(-1px) !important;
+}
+button[kind="primary"]:active { transform: translateY(0) !important; }
 
 /* ── Dataframe ─────────────────────────────────── */
-[data-testid="stDataFrame"] { border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; }
+[data-testid="stDataFrame"] {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+}
+
+/* ── Progress bar ──────────────────────────────── */
+[data-testid="stProgressBar"] > div > div {
+    background: linear-gradient(90deg, #4C72B0, #2563eb) !important;
+    border-radius: 4px !important;
+}
 
 /* ── Divider ───────────────────────────────────── */
-hr { border-color: #f1f5f9; margin: 20px 0; }
+hr { border-color: #edf2f7; margin: 24px 0; }
 
-/* ── Hover animations ──────────────────────────── */
-[data-testid="stMetric"] { transition: transform 0.18s, box-shadow 0.18s; }
-[data-testid="stMetric"]:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(76,114,176,0.15) !important;
+/* ── Alert boxes ───────────────────────────────── */
+[data-testid="stAlert"] { border-radius: 10px !important; }
+
+/* ── Selectbox / input polish ──────────────────── */
+[data-testid="stSelectbox"] > div > div,
+[data-testid="stNumberInput"] > div > div {
+    border-radius: 9px !important;
+    border-color: #d1d9e0 !important;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
-.finding { transition: transform 0.15s, box-shadow 0.15s; }
-.finding:hover { transform: translateX(4px); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
-.stat-card { transition: background 0.2s, transform 0.2s; }
-.stat-card:hover { transform: scale(1.04); background: rgba(255,255,255,0.16) !important; }
+[data-testid="stSelectbox"] > div > div:focus-within,
+[data-testid="stNumberInput"] > div > div:focus-within {
+    border-color: #4C72B0 !important;
+    box-shadow: 0 0 0 3px rgba(76,114,176,0.15) !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -694,6 +767,40 @@ elif page == "📊  Results":
                 height=320, margin=dict(t=10, b=10, l=10, r=10))
             st.plotly_chart(fig_p10, width="stretch")
 
+        # Champion cards strip
+        st.markdown("""
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px">
+  <div style="flex:1;min-width:150px;background:#f0fdf4;border:1px solid #bbf7d0;
+       border-top:3px solid #10b981;border-radius:12px;padding:14px 18px">
+    <div style="font-size:10px;font-weight:700;color:#059669;text-transform:uppercase;
+         letter-spacing:0.08em;margin-bottom:4px">🏆 Best Sharpe</div>
+    <div style="font-size:17px;font-weight:800;color:#111827">PPO (best)</div>
+    <div style="font-size:13px;color:#6b7280;margin-top:2px">1.57 vs 1.10</div>
+  </div>
+  <div style="flex:1;min-width:150px;background:#eff6ff;border:1px solid #bfdbfe;
+       border-top:3px solid #3b82f6;border-radius:12px;padding:14px 18px">
+    <div style="font-size:10px;font-weight:700;color:#2563eb;text-transform:uppercase;
+         letter-spacing:0.08em;margin-bottom:4px">💰 Best Mean PnL</div>
+    <div style="font-size:17px;font-weight:800;color:#111827">InvSkew(hs=20)</div>
+    <div style="font-size:13px;color:#6b7280;margin-top:2px">+7,502 ticks</div>
+  </div>
+  <div style="flex:1;min-width:150px;background:#fefce8;border:1px solid #fde68a;
+       border-top:3px solid #f59e0b;border-radius:12px;padding:14px 18px">
+    <div style="font-size:10px;font-weight:700;color:#d97706;text-transform:uppercase;
+         letter-spacing:0.08em;margin-bottom:4px">🛡 Lowest Drawdown</div>
+    <div style="font-size:17px;font-weight:800;color:#111827">PPO (best)</div>
+    <div style="font-size:13px;color:#6b7280;margin-top:2px">5,498 vs 10,378</div>
+  </div>
+  <div style="flex:1;min-width:150px;background:#fdf2f8;border:1px solid #f5d0fe;
+       border-top:3px solid #a855f7;border-radius:12px;padding:14px 18px">
+    <div style="font-size:10px;font-weight:700;color:#9333ea;text-transform:uppercase;
+         letter-spacing:0.08em;margin-bottom:4px">📊 Positive p10</div>
+    <div style="font-size:17px;font-weight:800;color:#111827">PPO only ★</div>
+    <div style="font-size:13px;color:#6b7280;margin-top:2px">+1,657 (others: negative)</div>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
         st.markdown("""
 <div class="finding green">
   <div class="finding-title">🏆 PPO is the only strategy with a positive p10 (+1,657)</div>
@@ -896,21 +1003,46 @@ elif page == "🎮  Live Demo":
             st.markdown(
                 f'<div class="sh"><div class="sh-bar"></div>Final metrics — episode seed {seed}</div>',
                 unsafe_allow_html=True)
-            winner = max(trajs.items(), key=lambda kv: kv[1]["final_pnl"])[0]
-            rows = []
             medals = {0: "🥇", 1: "🥈", 2: "🥉"}
             ranked = sorted(trajs.items(), key=lambda kv: kv[1]["final_pnl"], reverse=True)
+            tbl = (
+                '<div style="overflow-x:auto">'
+                '<table style="width:100%;border-collapse:collapse;font-size:13.5px">'
+                '<thead><tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0">'
+                '<th style="padding:10px 14px;text-align:left;font-weight:700;color:#374151;white-space:nowrap">Rank</th>'
+                '<th style="padding:10px 14px;text-align:left;font-weight:700;color:#374151">Strategy</th>'
+                '<th style="padding:10px 14px;text-align:right;font-weight:700;color:#374151">Final PnL</th>'
+                '<th style="padding:10px 14px;text-align:right;font-weight:700;color:#374151">Max DD</th>'
+                '<th style="padding:10px 14px;text-align:right;font-weight:700;color:#374151">Fills</th>'
+                '<th style="padding:10px 14px;text-align:right;font-weight:700;color:#374151">Final Inv</th>'
+                '<th style="padding:10px 14px;text-align:center;font-weight:700;color:#374151">Hit Cap</th>'
+                '</tr></thead><tbody>'
+            )
             for rank, (sname, traj) in enumerate(ranked):
-                rows.append({
-                    "Rank":        medals.get(rank, ""),
-                    "Strategy":    sname,
-                    "Final PnL":   f"{traj['final_pnl']:+,.0f}",
-                    "Max DD":      f"{traj['max_drawdown']:,.0f}",
-                    "Fills":       traj["fill_count"],
-                    "Final Inv":   traj["final_inventory"],
-                    "Hit Cap":     "⚠️" if traj["hit_cap"] else "✅",
-                })
-            st.dataframe(rows, hide_index=True, width="stretch")
+                bg = "#f0fdf4" if rank == 0 else ("white" if rank % 2 == 0 else "#fafafa")
+                pnl_col = "#059669" if traj["final_pnl"] >= 0 else "#dc2626"
+                s_col = strat_colors.get(sname, C["blue"])
+                tbl += (
+                    f'<tr style="background:{bg};border-bottom:1px solid #f1f5f9">'
+                    f'<td style="padding:10px 14px;font-size:16px">{medals.get(rank,"")}</td>'
+                    f'<td style="padding:10px 14px"><span style="display:inline-block;'
+                    f'width:8px;height:8px;border-radius:50%;background:{s_col};'
+                    f'margin-right:7px;vertical-align:middle"></span>'
+                    f'<strong>{sname}</strong></td>'
+                    f'<td style="padding:10px 14px;text-align:right;font-weight:700;color:{pnl_col}">'
+                    f'{traj["final_pnl"]:+,.0f}</td>'
+                    f'<td style="padding:10px 14px;text-align:right;color:#6b7280">'
+                    f'{traj["max_drawdown"]:,.0f}</td>'
+                    f'<td style="padding:10px 14px;text-align:right;color:#6b7280">'
+                    f'{traj["fill_count"]}</td>'
+                    f'<td style="padding:10px 14px;text-align:right;color:#6b7280">'
+                    f'{traj["final_inventory"]}</td>'
+                    f'<td style="padding:10px 14px;text-align:center">'
+                    f'{"⚠️" if traj["hit_cap"] else "✅"}</td>'
+                    f'</tr>'
+                )
+            tbl += '</tbody></table></div>'
+            st.markdown(tbl, unsafe_allow_html=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -972,11 +1104,13 @@ elif page == "⚡  Live Sim":
         env   = MMLGymEnv(make_sim_config())
         obs, _ = env.reset(options={"seed_offset": int(seed)})
 
-        # ── Placeholders (created once, updated in loop) ───────────────────
-        stat_ph   = st.empty()
+        # ── Placeholders ───────────────────────────────────────────────────
+        header_ph = st.empty()   # LIVE badge + step counter
+        stat_ph   = st.empty()   # 5 metric cards
+        inv_ph    = st.empty()   # inventory gauge bar
         prog_ph   = st.progress(0.0, text="Starting…")
 
-        chart_col, event_col = st.columns([3, 1])
+        chart_col, event_col = st.columns([11, 4])
         with chart_col:
             price_ph = st.empty()
             pnl_ph   = st.empty()
@@ -986,172 +1120,241 @@ elif page == "⚡  Live Sim":
         # ── Buffers ────────────────────────────────────────────────────────
         steps, mids, bids, asks = [], [], [], []
         invs, pnls, actions     = [], [], []
-        events: list[tuple] = []   # (icon, text, step, type)
-        WINDOW    = 350            # rolling price chart width
-        EST_STEPS = 1000           # ~1000 wakeups per episode
+        events: list[tuple] = []
+        WINDOW    = 350
+        EST_STEPS = 1000
 
         done = False
         step = 0
-        last_action  = 3
         last_info: dict = {}
 
         while not done:
-            action        = agent(obs)
-            prev_obs      = obs
+            action   = agent(obs)
+            prev_obs = obs
             obs, _, done, _, last_info = env.step(action)
-            last_action   = action
 
             mid = MID0 * (1.0 + float(prev_obs[8]))
             hs  = HALF_SPREADS[action]
             pnl = float(np.arctanh(np.clip(float(prev_obs[7]), -0.9999, 0.9999))) * MID0
             inv = float(prev_obs[1])
 
-            steps.append(step)
-            mids.append(mid)
+            steps.append(step); mids.append(mid)
             bids.append(mid - hs if action > 0 else float("nan"))
             asks.append(mid + hs if action > 0 else float("nan"))
-            invs.append(inv)
-            pnls.append(pnl)
-            actions.append(action)
+            invs.append(inv); pnls.append(pnl); actions.append(action)
 
             # ── Event detection ────────────────────────────────────────────
             mid_new    = MID0 * (1.0 + float(obs[8]))
             mid_jump   = mid_new - mid
             fill_delta = abs(float(obs[9]) - float(prev_obs[9]))
-
             if abs(mid_jump) >= 3.0:
                 arrow = "▲" if mid_jump > 0 else "▼"
                 events.append(("📰", f"News {arrow} {abs(mid_jump):.0f}t", step, "news"))
             elif fill_delta > 0.03 and action > 0:
                 side = "BUY" if float(obs[9]) > float(prev_obs[9]) else "SELL"
                 events.append(("💰", f"{side} fill ±{hs}t", step, "fill"))
-
             step += 1
 
             # ── Render every N steps ───────────────────────────────────────
             if step % update_every == 0 or done:
-                cur_pnl = pnls[-1]
-                cur_inv = invs[-1]
-                fills   = last_info.get("fill_count", 0)
+                cur_pnl  = pnls[-1]
+                cur_inv  = invs[-1]
+                fills    = last_info.get("fill_count", 0)
                 progress = min(step / EST_STEPS, 1.0)
+
+                # LIVE header
+                header_ph.markdown(
+                    f'<div style="display:flex;align-items:center;gap:14px;'
+                    f'margin-bottom:12px">'
+                    f'<div class="live-badge"><div class="live-dot"></div>LIVE</div>'
+                    f'<div style="font-size:14px;color:#64748b;font-weight:500">'
+                    f'Step <strong style="color:#0f172a">{step}</strong> / ~{EST_STEPS}'
+                    f'&nbsp;&nbsp;·&nbsp;&nbsp;{strategy}'
+                    f'&nbsp;&nbsp;·&nbsp;&nbsp;Seed {int(seed)}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
 
                 # Progress bar
                 prog_ph.progress(progress,
-                                 text=f"Step {step} / ~{EST_STEPS}  —  "
-                                      f"PnL {cur_pnl:+,.0f}  |  "
-                                      f"Fills {fills}")
+                    text=f"{'▓' * int(progress * 20)}{'░' * (20 - int(progress * 20))}"
+                         f"  {int(progress*100)}%")
 
                 # Stat cards
                 with stat_ph.container():
-                    m1, m2, m3, m4 = st.columns(4)
-                    m1.metric("PnL",       f"{cur_pnl:+,.0f} ticks",
-                              delta="▲" if cur_pnl >= 0 else "▼",
+                    m1, m2, m3, m4, m5 = st.columns(5)
+                    m1.metric("PnL", f"{cur_pnl:+,.0f}",
+                              delta="▲ profit" if cur_pnl >= 0 else "▼ loss",
                               delta_color="normal" if cur_pnl >= 0 else "inverse")
-                    m2.metric("Inventory", f"{cur_inv:+.3f}")
-                    m3.metric("Fills",     str(fills))
-                    m4.metric("Quoting",   ACTION_LABELS[action])
+                    m2.metric("Inventory", f"{cur_inv:+.3f}",
+                              delta="⚠ high" if abs(cur_inv) > 0.6 else "ok",
+                              delta_color="inverse" if abs(cur_inv) > 0.6 else "off")
+                    m3.metric("Fills", str(fills))
+                    m4.metric("Quoting", ACTION_LABELS[action])
+                    m5.metric("News events", str(sum(1 for e in events if e[3] == "news")))
+
+                # Inventory gauge
+                inv_pct = (cur_inv + 1.0) / 2.0 * 100  # map [-1,1] → [0,100]
+                bar_col_hex = (C["green"] if abs(cur_inv) < 0.3 else
+                               C["orange"] if abs(cur_inv) < 0.6 else C["red"])
+                inv_ph.markdown(
+                    f'<div style="background:white;border:1px solid #e8edf3;'
+                    f'border-radius:12px;padding:14px 18px;margin:8px 0;'
+                    f'box-shadow:0 1px 4px rgba(0,0,0,0.05)">'
+                    f'<div style="display:flex;justify-content:space-between;'
+                    f'align-items:center;margin-bottom:8px">'
+                    f'<span style="font-size:11px;font-weight:700;color:#6b7280;'
+                    f'text-transform:uppercase;letter-spacing:0.08em">Inventory position</span>'
+                    f'<span style="font-size:14px;font-weight:800;color:{bar_col_hex}">'
+                    f'{cur_inv:+.3f}</span></div>'
+                    f'<div style="position:relative;height:10px;background:#f1f5f9;'
+                    f'border-radius:5px;overflow:hidden">'
+                    f'<div style="position:absolute;left:50%;top:0;bottom:0;'
+                    f'width:1px;background:#cbd5e1;z-index:1"></div>'
+                    f'<div style="position:absolute;'
+                    f'left:{min(inv_pct, 50):.1f}%;'
+                    f'width:{abs(inv_pct - 50):.1f}%;'
+                    f'height:100%;background:{bar_col_hex};'
+                    f'border-radius:3px;transition:all 0.2s"></div></div>'
+                    f'<div style="display:flex;justify-content:space-between;'
+                    f'margin-top:4px;font-size:10px;color:#94a3b8">'
+                    f'<span>−1 (max short)</span><span>0</span><span>+1 (max long)</span>'
+                    f'</div></div>',
+                    unsafe_allow_html=True,
+                )
 
                 # Price chart (rolling window)
                 w_steps = steps[-WINDOW:]
+                w_mids  = mids[-WINDOW:]
+                w_bids  = bids[-WINDOW:]
+                w_asks  = asks[-WINDOW:]
                 fig_p = go.Figure()
-                fig_p.add_trace(go.Scatter(
-                    x=w_steps, y=asks[-WINDOW:], mode="lines",
+                fig_p.add_trace(go.Scatter(x=w_steps, y=w_asks, mode="lines",
                     showlegend=False, line=dict(width=0), hoverinfo="skip"))
-                fig_p.add_trace(go.Scatter(
-                    x=w_steps, y=bids[-WINDOW:], mode="lines",
+                fig_p.add_trace(go.Scatter(x=w_steps, y=w_bids, mode="lines",
                     showlegend=False, fill="tonexty",
-                    fillcolor=hex_to_rgba(col, 0.13),
+                    fillcolor=hex_to_rgba(col, 0.14),
                     line=dict(width=0), hoverinfo="skip"))
-                fig_p.add_trace(go.Scatter(
-                    x=w_steps, y=mids[-WINDOW:], mode="lines",
-                    name="Mid", line=dict(color="#0f172a", width=1.6)))
-
-                # Mark news events in window
+                fig_p.add_trace(go.Scatter(x=w_steps, y=w_mids, mode="lines",
+                    line=dict(color="#111827", width=1.8),
+                    hovertemplate="step %{x}<br>mid = %{y:.1f}<extra></extra>"))
                 news_x = [e[2] for e in events if e[3] == "news" and e[2] in w_steps]
-                news_y = [mids[steps.index(x)] for x in news_x if x in steps]
+                news_y = [mids[s] for s in news_x if s < len(mids)]
                 if news_x:
-                    fig_p.add_trace(go.Scatter(
-                        x=news_x, y=news_y, mode="markers",
-                        name="News", showlegend=False,
-                        marker=dict(color=C["orange"], size=8, symbol="diamond")))
-
-                fig_p.update_layout(
-                    **PLOTLY_THEME, height=230, showlegend=False,
-                    margin=dict(t=28, b=20, l=10, r=10),
-                    title=dict(text=f"Mid price — last {min(len(steps), WINDOW)} steps",
-                               font=dict(size=11), x=0),
+                    fig_p.add_trace(go.Scatter(x=news_x, y=news_y, mode="markers",
+                        showlegend=False,
+                        marker=dict(color=C["orange"], size=9, symbol="diamond",
+                                    line=dict(color="white", width=1.5))))
+                fig_p.update_layout(**PLOTLY_THEME, height=240, showlegend=False,
+                    margin=dict(t=32, b=20, l=8, r=8),
+                    title=dict(text=f"Mid price  ·  last {min(len(steps), WINDOW)} steps  ·  ◆ = news event",
+                               font=dict(size=11, color="#6b7280"), x=0),
                     yaxis_tickformat=",",
-                )
+                    plot_bgcolor="white", paper_bgcolor="white")
                 price_ph.plotly_chart(fig_p, width="stretch")
 
-                # PnL chart (full history)
+                # PnL chart
                 pnl_line_col = C["green"] if cur_pnl >= 0 else C["red"]
                 fig_pnl = go.Figure()
-                fig_pnl.add_trace(go.Scatter(
-                    x=steps, y=pnls, mode="lines",
-                    line=dict(color=pnl_line_col, width=2.0),
-                    fill="tozeroy", fillcolor=hex_to_rgba(pnl_line_col, 0.08)))
-                fig_pnl.add_hline(y=0, line_dash="dash",
-                                  line_color="#94a3b8", opacity=0.4)
-                fig_pnl.update_layout(
-                    **PLOTLY_THEME, height=190,
-                    margin=dict(t=28, b=20, l=10, r=10),
-                    title=dict(text="Cumulative PnL", font=dict(size=11), x=0),
+                fig_pnl.add_trace(go.Scatter(x=steps, y=pnls, mode="lines",
+                    line=dict(color=pnl_line_col, width=2.2),
+                    fill="tozeroy", fillcolor=hex_to_rgba(pnl_line_col, 0.09),
+                    hovertemplate="step %{x}<br>PnL = %{y:+,.0f}<extra></extra>"))
+                fig_pnl.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.4)
+                fig_pnl.update_layout(**PLOTLY_THEME, height=200,
+                    margin=dict(t=32, b=20, l=8, r=8),
+                    title=dict(text="Cumulative PnL (ticks)",
+                               font=dict(size=11, color="#6b7280"), x=0),
                     yaxis_tickformat=",",
-                )
+                    plot_bgcolor="white", paper_bgcolor="white")
                 pnl_ph.plotly_chart(fig_pnl, width="stretch")
 
-                # Event feed (last 12 events)
-                feed_html = (
-                    '<div style="font-size:12.5px;padding:4px 2px">'
-                    '<div style="font-weight:700;color:#0f172a;'
-                    'margin-bottom:10px;font-size:13px">📡 Event feed</div>'
+                # Event feed
+                n_news_tot  = sum(1 for e in events if e[3] == "news")
+                n_fills_tot = sum(1 for e in events if e[3] == "fill")
+                feed = (
+                    '<div style="font-size:12px;height:100%">'
+                    '<div style="font-weight:700;color:#0f172a;font-size:13px;'
+                    'margin-bottom:10px;display:flex;justify-content:space-between;'
+                    'align-items:center">'
+                    '<span>📡 Events</span>'
+                    f'<span style="font-size:10px;color:#94a3b8;font-weight:500">'
+                    f'📰{n_news_tot} 💰{n_fills_tot}</span></div>'
                 )
-                shown = list(reversed(events[-12:]))
-                for icon, text, evt_step, etype in shown:
-                    bg     = "#fffbeb" if etype == "news" else "#f0fdf4"
-                    border = "#f59e0b" if etype == "news" else "#10b981"
-                    alpha  = "1.0" if evt_step == events[-1][2] else "0.75"
-                    feed_html += (
-                        f'<div style="background:{bg};border-left:3px solid {border};'
-                        f'border-radius:7px;padding:7px 10px;margin-bottom:5px;'
-                        f'opacity:{alpha}">'
-                        f'<span style="font-weight:600">{icon} {text}</span>'
-                        f'<span style="float:right;color:#94a3b8;font-size:10px">'
-                        f't={evt_step}</span></div>'
+                for icon, text, evt_step, etype in reversed(events[-14:]):
+                    bg  = "#fffdf0" if etype == "news" else "#f0fdf6"
+                    bdr = "#f59e0b" if etype == "news" else "#10b981"
+                    is_latest = events and evt_step == events[-1][2]
+                    opacity = "1" if is_latest else "0.72"
+                    feed += (
+                        f'<div style="background:{bg};border-left:3px solid {bdr};'
+                        f'border-radius:8px;padding:6px 10px;margin-bottom:4px;'
+                        f'opacity:{opacity}">'
+                        f'<div style="font-weight:600;color:#111827">{icon} {text}</div>'
+                        f'<div style="font-size:10px;color:#94a3b8;margin-top:1px">t={evt_step}</div>'
+                        f'</div>'
                     )
                 if not events:
-                    feed_html += (
-                        '<div style="color:#94a3b8;font-style:italic;'
-                        'padding:8px">Waiting for events…</div>'
-                    )
-                feed_html += '</div>'
-                event_ph.markdown(feed_html, unsafe_allow_html=True)
+                    feed += ('<div style="color:#94a3b8;font-style:italic;'
+                             'padding:12px 4px;font-size:12px">No events yet…</div>')
+                feed += '</div>'
+                event_ph.markdown(feed, unsafe_allow_html=True)
 
                 if delay > 0:
                     time.sleep(delay)
 
         # ── Episode finished ───────────────────────────────────────────────
-        prog_ph.progress(1.0, text="✓ Episode complete")
+        prog_ph.progress(1.0, text="✓ Simulation complete")
+        header_ph.markdown(
+            '<div style="display:inline-flex;align-items:center;gap:10px;'
+            'background:#f0fdf4;border:1px solid #bbf7d0;border-radius:20px;'
+            'padding:6px 16px;font-size:13px;font-weight:600;color:#059669">'
+            '✓ Episode complete</div>',
+            unsafe_allow_html=True,
+        )
 
-        final_pnl = last_info.get("pnl_ticks", pnls[-1] if pnls else 0)
-        hit_cap   = last_info.get("hit_cap", False)
-        n_fills   = last_info.get("fill_count", 0)
-        max_dd    = last_info.get("max_drawdown", 0)
-        n_news    = sum(1 for e in events if e[3] == "news")
-        n_fills_ev = sum(1 for e in events if e[3] == "fill")
+        final_pnl  = last_info.get("pnl_ticks", pnls[-1] if pnls else 0)
+        hit_cap    = last_info.get("hit_cap", False)
+        n_fills    = last_info.get("fill_count", 0)
+        max_dd     = last_info.get("max_drawdown", 0)
+        n_news     = sum(1 for e in events if e[3] == "news")
+        n_fill_ev  = sum(1 for e in events if e[3] == "fill")
 
-        if final_pnl >= 0:
-            st.success(
-                f"**Episode complete** — Final PnL **{final_pnl:+,.0f} ticks** | "
-                f"Fills {n_fills} | Max Drawdown {max_dd:,.0f} | "
-                f"News events {n_news} | Fill events {n_fills_ev}"
-            )
-        else:
-            st.error(
-                f"**Episode complete** — Final PnL **{final_pnl:+,.0f} ticks** | "
-                f"Fills {n_fills} | Max Drawdown {max_dd:,.0f} | "
-                f"News events {n_news} | Fill events {n_fills_ev}"
-            )
+        pnl_bg  = "#f0fdf4" if final_pnl >= 0 else "#fff5f5"
+        pnl_bdr = "#10b981" if final_pnl >= 0 else "#ef4444"
+        pnl_txt = "#059669" if final_pnl >= 0 else "#dc2626"
+        pnl_icon = "✅" if final_pnl >= 0 else "❌"
+        st.markdown(
+            f'<div style="background:{pnl_bg};border:1px solid {pnl_bdr}30;'
+            f'border-left:4px solid {pnl_bdr};border-radius:14px;'
+            f'padding:20px 24px;margin-top:12px">'
+            f'<div style="font-size:13px;font-weight:700;color:#374151;'
+            f'text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px">'
+            f'{pnl_icon} Episode summary — {strategy} · Seed {int(seed)}</div>'
+            f'<div style="display:flex;gap:32px;flex-wrap:wrap">'
+            f'<div><div style="font-size:11px;color:#6b7280;font-weight:600;'
+            f'text-transform:uppercase;letter-spacing:0.06em">Final PnL</div>'
+            f'<div style="font-size:28px;font-weight:900;color:{pnl_txt};letter-spacing:-1px">'
+            f'{final_pnl:+,.0f}</div><div style="font-size:11px;color:#9ca3af">ticks</div></div>'
+            f'<div style="width:1px;background:#e5e7eb;flex-shrink:0"></div>'
+            f'<div><div style="font-size:11px;color:#6b7280;font-weight:600;'
+            f'text-transform:uppercase;letter-spacing:0.06em">Max Drawdown</div>'
+            f'<div style="font-size:22px;font-weight:800;color:#374151">{max_dd:,.0f}</div>'
+            f'<div style="font-size:11px;color:#9ca3af">ticks</div></div>'
+            f'<div><div style="font-size:11px;color:#6b7280;font-weight:600;'
+            f'text-transform:uppercase;letter-spacing:0.06em">Fills</div>'
+            f'<div style="font-size:22px;font-weight:800;color:#374151">{n_fills}</div>'
+            f'<div style="font-size:11px;color:#9ca3af">total</div></div>'
+            f'<div><div style="font-size:11px;color:#6b7280;font-weight:600;'
+            f'text-transform:uppercase;letter-spacing:0.06em">News</div>'
+            f'<div style="font-size:22px;font-weight:800;color:#374151">{n_news}</div>'
+            f'<div style="font-size:11px;color:#9ca3af">events</div></div>'
+            f'<div><div style="font-size:11px;color:#6b7280;font-weight:600;'
+            f'text-transform:uppercase;letter-spacing:0.06em">Fill events</div>'
+            f'<div style="font-size:22px;font-weight:800;color:#374151">{n_fill_ev}</div>'
+            f'<div style="font-size:11px;color:#9ca3af">detected</div></div>'
+            f'</div></div>',
+            unsafe_allow_html=True,
+        )
         if hit_cap:
             st.warning("⚠️ Inventory cap was hit — the strategy held too much one-sided position.")
