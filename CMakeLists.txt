@@ -26,6 +26,7 @@ add_library(mml STATIC
     src/strategies/as_with_signals.cpp
     src/strategies/asymmetric_skew.cpp
     src/strategies/momentum.cpp
+    src/strategies/adaptive_spread.cpp
 )
 target_include_directories(mml PUBLIC include)
 target_compile_options(mml PRIVATE -Wall -Wextra -Wpedantic)

@@ -5,6 +5,7 @@
 #include "mml/strategies/as_with_signals.hpp"
 #include "mml/strategies/asymmetric_skew.hpp"
 #include "mml/strategies/momentum.hpp"
+#include "mml/strategies/adaptive_spread.hpp"
 #include <cstdio>
 #include <vector>
 
@@ -38,6 +39,7 @@ static void run_scenario(const char* label,
 
     mml::AsymmetricSkewStrategy  s5({20, 1.0, 10, 200});
     mml::MomentumStrategy        s6({15, 5, 8.0, 0.2, 10});
+    mml::AdaptiveSpreadStrategy  s7({5, 0.5, 2, 40, 10, 0.2});
 
     mml::EvalConfig eval;
     eval.n_episodes = n_episodes;
@@ -45,7 +47,7 @@ static void run_scenario(const char* label,
     eval.sim_cfg    = sim_cfg;
 
     std::vector<mml::StrategyStats> results;
-    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s4, &s5, &s6};
+    std::vector<mml::IStrategy*> strategies = {&s1, &s2, &s3, &s4, &s5, &s6, &s7};
     for (mml::IStrategy* s : strategies) {
         std::printf("  evaluating %-22s ...", s->name().c_str());
         std::fflush(stdout);
