@@ -42,6 +42,23 @@ class InventorySkewWideAgent:
     def __call__(self, obs):
         return 7 if abs(float(obs[1])) > 0.5 else 6
 
+class AdaptiveSpreadAgent:
+    """Widens spread when vol_norm (obs[2]) is high, otherwise quotes tight.
+
+    Maps vol_norm in [0, 1] to action index 1..6 (half-spreads 2..20 ticks).
+    """
+    name = "AdaptiveSpread"
+
+    def __call__(self, obs) -> int:
+        vol = float(obs[2])                  # vol_norm ∈ [0, 1]
+        inv = abs(float(obs[1]))             # |inv_frac|
+        # Base action from vol (actions 2..6 → hs 3..20)
+        base = 2 + min(4, int(vol * 5))
+        # Widen one more if inventory is large
+        if inv > 0.6:
+            base = min(6, base + 1)
+        return base
+
 class PPOAgent:
     def __init__(self, path: pathlib.Path):
         from stable_baselines3 import PPO
@@ -132,7 +149,8 @@ def main() -> None:
         model_path = MODELS_DIR / args.model
     has_ppo = model_path.exists()
 
-    agents: list = [FixedSpreadAgent(), WideSpreadAgent(), InventorySkewWideAgent()]
+    agents: list = [FixedSpreadAgent(), WideSpreadAgent(), InventorySkewWideAgent(),
+                    AdaptiveSpreadAgent()]
     if has_ppo:
         agents.append(PPOAgent(model_path))
     else:
