@@ -13,6 +13,8 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).parent.parent
 
+RESULTS_DIR = ROOT / "results"
+
 # ── Colour palette (matches seaborn v0.12 defaults for consistency) ───────────
 PALETTE: dict[str, str] = {
     "blue":   "#4C72B0",
@@ -67,3 +69,16 @@ def percentile_summary(episodes: list[float] | np.ndarray) -> dict[str, float]:
     """Return a dict of p5/p10/p25/p50/p75/p90/p95."""
     ep = np.asarray(episodes, dtype=float)
     return {f"p{p}": float(np.percentile(ep, p)) for p in (5, 10, 25, 50, 75, 90, 95)}
+
+
+def win_rate(episodes: list[float] | np.ndarray) -> float:
+    """Fraction of episodes with positive final PnL."""
+    ep = np.asarray(episodes, dtype=float)
+    return float(np.mean(ep > 0))
+
+
+def max_drawdown_from_pnl(pnl_series: list[float] | np.ndarray) -> float:
+    """Peak-to-trough drawdown of a cumulative PnL series."""
+    ep = np.asarray(pnl_series, dtype=float)
+    running_max = np.maximum.accumulate(ep)
+    return float(np.max(running_max - ep))
