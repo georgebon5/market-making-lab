@@ -8,12 +8,13 @@ A C++20 limit-order-book simulator with four classical market-making strategies 
 
 ## Table of Contents
 1. [Quick start](#quick-start)
-2. [Architecture](#architecture)
-3. [Results](#results)
-4. [Key Findings](#key-findings)
-5. [Limitations](#limitations)
-6. [Project Structure](#project-structure)
-7. [Development](#development)
+2. [Dashboard](#dashboard)
+3. [Architecture](#architecture)
+4. [Results](#results)
+5. [Key Findings](#key-findings)
+6. [Limitations](#limitations)
+7. [Project Structure](#project-structure)
+8. [Development](#development)
 
 ---
 
@@ -34,7 +35,28 @@ pip install -r python/requirements-app.txt
 cd python && streamlit run app.py
 ```
 
-This builds the C++ simulator, runs all 48 unit tests, evaluates 4 classical strategies on 200 test episodes, trains PPO from scratch (5 seeds × 1 000 episodes), evaluates the best PPO model on the same 200 test episodes, and generates 4 PNG figures in `results/`.
+This builds the C++ simulator, runs all 48 unit tests, evaluates 4 classical strategies on 200 test episodes, trains PPO from scratch (5 seeds × 5 000 episodes × 4 parallel envs), evaluates the best PPO model on the same 200 test episodes, and generates 8 PNG figures in `results/`.
+
+---
+
+## Dashboard
+
+An interactive Streamlit dashboard lets you explore every result without running any code.
+
+```bash
+pip install -r python/requirements-app.txt
+cd python && streamlit run app.py
+```
+
+**Three pages:**
+
+| Page | What you see |
+|------|-------------|
+| 🏠 Home | Dark gradient hero with live KPIs, 5-seed training curves, strategy radar chart, key findings |
+| 📊 Results | Phase 4 classical evaluation, spread parameter sweep, Phase 5 PPO vs classical (Sharpe / drawdown / p10) |
+| 🎮 Live Demo | Run any strategy on the C++ simulator live — single-strategy 3-panel chart or side-by-side comparison with medal leaderboard |
+
+The dashboard reads the same JSON output as `plot_results.py`; run `eval_rl.py --json results/phase5_rl.json` once and all charts populate automatically.
 
 ---
 
