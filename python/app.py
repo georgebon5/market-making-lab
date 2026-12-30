@@ -419,19 +419,6 @@ with st.sidebar:
                     ["🏠  Home", "📊  Results", "🎮  Live Demo", "⚡  Live Sim"],
                     label_visibility="collapsed")
     st.divider()
-    st.markdown("""
-**Tech Stack**
-- C++20 · CMake · pybind11
-- Stable-Baselines3 · PPO
-- Gymnasium · Streamlit · Plotly
-
-**Validation**
-- 48 Catch2 unit tests
-- 60,000+ assertions
-- 200 held-out test episodes
-- Seeds 5000–5199 (never seen)
-""")
-    st.divider()
     st.markdown(
         "[![GitHub](https://img.shields.io/badge/GitHub-georgebon5-181717?logo=github&style=flat-square)]"
         "(https://github.com/georgebon5/market-making-lab)"
