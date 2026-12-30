@@ -1,4 +1,4 @@
-name: Python Lint & Type Check
+name: Python CI
 
 on:
   push:
@@ -29,3 +29,21 @@ jobs:
         run: |
           mypy python/app_utils.py python/analysis.py \
             --ignore-missing-imports --strict-optional
+
+  test:
+    name: Pytest
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: pip install pytest numpy
+
+      - name: Run Python unit tests
+        run: pytest python/tests/ -v
