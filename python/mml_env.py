@@ -1,5 +1,13 @@
-"""Gymnasium wrapper around mml_core.MMLEnv."""
-import sys, pathlib
+"""Gymnasium wrapper around the C++ mml_core.MMLEnv.
+
+Provides make_sim_config() with the canonical calibrated parameters
+(duration=10 000 ticks, informed edge=2 ticks, inventory cap=200)
+and MMLGymEnv — a gymnasium.Env that delegates all simulation logic
+to the compiled C++ extension.
+"""
+from __future__ import annotations
+import sys
+import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 import numpy as np
