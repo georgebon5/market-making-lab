@@ -41,3 +41,9 @@ results/*.json
 
 # RL trained models (large binaries — regenerate with python/train_ppo.py)
 python/models/
+
+# Streamlit secrets (never commit credentials)
+.streamlit/secrets.toml
+
+# macOS quarantine attribute files
+*.xattr
