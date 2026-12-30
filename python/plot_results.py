@@ -1,15 +1,20 @@
 """Generate all result figures for the market-making-lab report.
 
-Produces 4 PNG figures in results/:
+Produces 8 PNG figures in results/:
   fig1_baseline_pnl.png       — Phase 4 baseline PnL comparison (bar + CI)
   fig2_pnl_decomposition.png  — spread / adv-sel / fee decomposition
   fig3_spread_sweep.png       — InventorySkew spread sweep (Phase 4)
   fig4_rl_vs_classical.png    — Phase 5: PPO vs classical strategies
+  fig5_training_curves.png    — PPO training curves (5 seeds)
+  fig6_pnl_distribution.png   — Episode PnL distribution (boxplot)
+  fig7_action_heatmap.png     — PPO action distribution vs inventory
+  fig8_stress_test.png        — Stress-test scenario comparison
 
 Usage:
     python plot_results.py                       # use hardcoded Phase 4 data
     python plot_results.py --rl results/phase5_rl.json   # overlay live RL data
-    python plot_results.py --save-dir results/           # output directory
+    python plot_results.py --curves results/training_curves.json
+    python plot_results.py --save-dir results/   # output directory
 """
 import argparse
 import json
