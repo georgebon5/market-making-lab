@@ -1,5 +1,11 @@
 # market-making-lab
 
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![C++](https://img.shields.io/badge/C++-20-00599C?logo=cplusplus&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-3.20+-064F8C?logo=cmake&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-48%20Catch2-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
 **Research question:** *When does reinforcement-learning market making outperform a well-tuned classical strategy?*
 
 A C++20 limit-order-book simulator with four classical market-making strategies and a PPO reinforcement-learning agent trained via pybind11 and Stable-Baselines3. The honest answer — including the negative result — is in [Key Findings](#key-findings).
@@ -48,13 +54,14 @@ pip install -r python/requirements-app.txt
 cd python && streamlit run app.py
 ```
 
-**Three pages:**
+**Four pages:**
 
 | Page | What you see |
 |------|-------------|
-| 🏠 Home | Dark gradient hero with live KPIs, 5-seed training curves, strategy radar chart, key findings |
-| 📊 Results | Phase 4 classical evaluation, spread parameter sweep, Phase 5 PPO vs classical (Sharpe / drawdown / p10) |
-| 🎮 Live Demo | Run any strategy on the C++ simulator live — single-strategy 3-panel chart or side-by-side comparison with medal leaderboard |
+| 🏠 Home | KPI strip, 4-step methodology, 5-seed training curves, strategy radar chart, key findings |
+| 📊 Results | Phase 4 classical evaluation, spread parameter sweep, Phase 5 PPO vs classical (Sharpe / drawdown / p10), champion strip |
+| 🎮 Live Demo | Run any strategy on the C++ simulator — single-strategy 3-panel chart or side-by-side comparison with styled leaderboard |
+| ⚡ Live Sim | Animated step-by-step simulation with real-time PnL, inventory gauge, news/fill event feed |
 
 The dashboard reads the same JSON output as `plot_results.py`; run `eval_rl.py --json results/phase5_rl.json` once and all charts populate automatically.
 
@@ -227,7 +234,7 @@ With **5 000 training episodes** (5× larger budget):
 
 3. **Fixed episode length.** Episodes are 10 000 ticks with uniform wakeup every 10 ticks. Real strategies must handle variable market activity and adapt wakeup frequency dynamically.
 
-4. **PPO training budget.** 1 000 episodes per seed is a small budget for RL. With 10 000+ episodes and hyperparameter tuning, PPO might close the gap with FixedSpread(hs=20) — but the grid-search strategy would also improve with more tuning.
+4. **PPO training budget.** 5 000 episodes per seed is a small budget for deep RL. With 50 000+ episodes and hyperparameter tuning, PPO might close the gap with InvSkew(hs=20) — but the hand-tuned strategy would also benefit from more search.
 
 5. **No multi-level quoting.** The strategy submits a single bid/ask pair. Real MM strategies quote multiple levels and manage order book depth.
 
