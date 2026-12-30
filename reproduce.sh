@@ -10,6 +10,15 @@
 
 set -euo pipefail
 
+# ── Preflight checks ──────────────────────────────────────────────────────────
+py_ver=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+py_major=$(python3 -c "import sys; print(sys.version_info.major)")
+py_minor=$(python3 -c "import sys; print(sys.version_info.minor)")
+if [[ "$py_major" -lt 3 ]] || { [[ "$py_major" -eq 3 ]] && [[ "$py_minor" -lt 11 ]]; }; then
+    echo "ERROR: Python ≥ 3.11 required (found $py_ver)" >&2
+    exit 1
+fi
+
 FAST=""
 if [[ "${1:-}" == "--fast" ]]; then
     FAST="--fast"
