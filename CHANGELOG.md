@@ -1,0 +1,87 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+---
+
+## [Unreleased]
+
+### Added
+- `python/regime_analysis.py` — splits test episodes into volatility regimes (low / med / high tertiles) and reports per-regime PnL, Sharpe, Sortino, and win-rate for every strategy; optional CSV export via `--csv`
+- `Makefile` — convenience targets for the full project lifecycle (`build`, `test`, `eval`, `train`, `stress`, `dashboard`, `lint`, `typecheck`, `fmt`, `asan`, `clean`)
+
+---
+
+## [0.6.0] — 2026-12-30
+
+### Added
+- `python/stress_test.py` — four hostile-market stress scenarios (baseline, 2× volatility, 3× informed traders, half inventory cap) evaluated against all agents; `--fast` mode for 20-episode quick runs; `--json FILE` output
+- `python/app_utils.py` — `win_rate()` and `max_drawdown_from_pnl()` helpers
+
+### Changed
+- `python/eval_rl.py` — table now shows p10/p90 columns instead of SprdPnL/AdvSel
+
+---
+
+## [0.5.0] — 2026-12-30
+
+### Added
+- `include/mml/strategies/asymmetric_skew.hpp` / `src/strategies/asymmetric_skew.cpp` — `AsymmetricSkewStrategy`: asymmetric quoting that widens the passive side when inventory grows
+- `include/mml/strategies/momentum.hpp` / `src/strategies/momentum.cpp` — `MomentumStrategy`: tilts spread direction against the recent mid-price trend, combined with inventory skew
+- `.github/workflows/cpp.yml` — matrix CI on ubuntu-24.04 and macos-14 (CMake + Ninja + Catch2)
+- `.github/workflows/python.yml` — ruff + mypy on every push/PR
+
+### Changed
+- `CMakeLists.txt` — both new strategies added to the `mml` static library
+- `eval/run_eval.cpp` — integrates AsymmetricSkew and Momentum into all scenario tables plus the ablation study
+
+---
+
+## [0.4.0] — 2026-12-29
+
+### Added
+- `python/analysis.py` — Kelly fraction helper and Kelly output for PPO
+- `python/mml_env.py` — expanded module docstring with canonical parameter values
+- `python/requirements-dev.txt` — pytest, ruff, mypy pinned
+- `.python-version` — pins Python 3.11 for local tooling
+
+---
+
+## [0.3.0] — 2026-12-29
+
+### Added
+- Streamlit dashboard (`python/app.py`): Live Sim page with per-step mid-price and inventory chart
+- Minimal CSS redesign: `.ph` page headers, `.kpi-row` KPI strip, left-border finding cards
+- Methodology pipeline strip on Home page (4-step visual)
+
+### Changed
+- All emojis removed from navigation labels and finding titles
+- Bar-chart text labels removed (hover-only), spread-sweep annotations removed
+- Sidebar: removed Tech Stack and Validation bullet lists, removed GitHub badge
+
+### Fixed
+- `TypeError: multiple values for keyword argument 'margin'` — Plotly layout now uses `**{**PLOTLY_THEME, "margin": dict(...)}` to avoid duplicate key
+
+---
+
+## [0.2.0] — 2026-12-28
+
+### Added
+- `mml::AvellanedaStoikovStrategy` with online sigma calibration
+- `mml::ASWithSignalsStrategy` — A-S + order-book imbalance + volatility signals
+- Signal ablation study in `eval/run_eval.cpp`
+- A-S gamma sweep and InventorySkew spread sweep
+- PPO RL agent trained via stable-baselines3
+
+---
+
+## [0.1.0] — 2026-12-27
+
+### Added
+- Core LOB simulator in C++20 (`mml::Simulator`)
+- `mml::FixedSpreadStrategy` and `mml::InventorySkewStrategy`
+- pybind11 Python extension (`mml_core`)
+- Gym-compatible `MMLGymEnv` wrapper (`python/mml_env.py`)
+- Streamlit dashboard skeleton (`python/app.py`)
+- Catch2 unit tests
