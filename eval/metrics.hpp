@@ -29,6 +29,11 @@ struct StrategyStats {
     double mean_drawdown    = 0.0;
     double mean_abs_inv     = 0.0;   // mean |final inventory|
 
+    // Distribution
+    double p10              = 0.0;   // 10th-percentile PnL
+    double p90              = 0.0;   // 90th-percentile PnL
+    double sharpe           = 0.0;   // mean / std (episode-level)
+
     // Activity
     double fill_rate        = 0.0;   // fills per episode
 
