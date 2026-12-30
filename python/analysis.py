@@ -44,6 +44,12 @@ def sortino(ep: np.ndarray) -> float:
     return float(ep.mean() / dd) if dd > 0 else float("nan")
 
 
+def kelly_fraction(ep: np.ndarray) -> float:
+    """Full Kelly criterion: mean / variance (unnormalised, episode-level)."""
+    var = ep.var(ddof=1)
+    return float(ep.mean() / var) if var > 0 else float("nan")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--curves", default=str(ROOT / "results" / "training_curves.json"))
@@ -119,6 +125,7 @@ def main() -> None:
         print(f"  p5 / p25 / p75 / p95:  "
               f"{np.percentile(ep,5):+,.0f} / {np.percentile(ep,25):+,.0f} / "
               f"{np.percentile(ep,75):+,.0f} / {np.percentile(ep,95):+,.0f}")
+        print(f"  Kelly fraction:       {kelly_fraction(ep):.6f}  (mean/variance, episode-level)")
 
     # ── Convergence rate ──────────────────────────────────────────────────────
     print_section("Convergence: episodes to reach PnL thresholds")
