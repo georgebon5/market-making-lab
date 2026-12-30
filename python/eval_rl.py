@@ -116,13 +116,22 @@ def mean(lst): return float(np.mean(lst))
 
 
 def print_table(rows: list[dict]):
-    hdr = f"\n{'Strategy':<24}  {'PnL(mean)':>10}  {'±95%CI':>8}  {'SprdPnL':>9}  {'AdvSel':>9}  {'Drawdown':>9}  {'FillRate':>8}  {'HitCap':>7}"
+    bar = "═" * 100
+    hdr = (f"  {'Strategy':<24}  {'PnL(mean)':>10}  {'±95%CI':>8}  "
+           f"{'Sharpe':>7}  {'SprdPnL':>9}  {'AdvSel':>9}  "
+           f"{'Drawdown':>9}  {'FillRate':>8}  {'HitCap':>7}")
+    print(f"\n{bar}")
     print(hdr)
-    print("-" * len(hdr.rstrip()))
+    print(f"  {'─' * 96}")
     for r in rows:
-        print(f"{r['name']:<24}  {r['mean_pnl']:>10.1f}  {r['ci95']:>8.1f}  "
-              f"{r['mean_spread_pnl']:>9.1f}  {r['mean_adv_sel']:>9.1f}  "
-              f"{r['mean_drawdown']:>9.1f}  {r['fill_rate']:>8.1f}  {r['n_hit_cap']:>7}")
+        ep     = np.asarray(r.get("episodes_pnl", []))
+        sharpe = ep.mean() / ep.std(ddof=1) if len(ep) > 1 and ep.std(ddof=1) > 0 else float("nan")
+        star   = " ★" if "PPO" in r["name"] else ""
+        print(f"  {r['name']:<24}  {r['mean_pnl']:>10.1f}  {r['ci95']:>8.1f}  "
+              f"{sharpe:>7.3f}  {r['mean_spread_pnl']:>9.1f}  {r['mean_adv_sel']:>9.1f}  "
+              f"{r['mean_drawdown']:>9.1f}  {r['fill_rate']:>8.1f}  {r['n_hit_cap']:>7}{star}")
+    print(bar)
+    print("  ★ = RL agent   Sharpe = mean_pnl / std_pnl (episode-level)")
 
 
 def main():
