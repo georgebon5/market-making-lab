@@ -418,11 +418,6 @@ with st.sidebar:
     page = st.radio("Navigation",
                     ["🏠  Home", "📊  Results", "🎮  Live Demo", "⚡  Live Sim"],
                     label_visibility="collapsed")
-    st.divider()
-    st.markdown(
-        "[![GitHub](https://img.shields.io/badge/GitHub-georgebon5-181717?logo=github&style=flat-square)]"
-        "(https://github.com/georgebon5/market-making-lab)"
-    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
