@@ -116,19 +116,21 @@ def mean(lst): return float(np.mean(lst))
 
 
 def print_table(rows: list[dict]):
-    bar = "═" * 100
+    bar = "═" * 108
     hdr = (f"  {'Strategy':<24}  {'PnL(mean)':>10}  {'±95%CI':>8}  "
-           f"{'Sharpe':>7}  {'SprdPnL':>9}  {'AdvSel':>9}  "
+           f"{'Sharpe':>7}  {'p10':>8}  {'p90':>8}  "
            f"{'Drawdown':>9}  {'FillRate':>8}  {'HitCap':>7}")
     print(f"\n{bar}")
     print(hdr)
-    print(f"  {'─' * 96}")
+    print(f"  {'─' * 104}")
     for r in rows:
         ep     = np.asarray(r.get("episodes_pnl", []))
         sharpe = ep.mean() / ep.std(ddof=1) if len(ep) > 1 and ep.std(ddof=1) > 0 else float("nan")
+        p10    = float(np.percentile(ep, 10)) if len(ep) > 0 else float("nan")
+        p90    = float(np.percentile(ep, 90)) if len(ep) > 0 else float("nan")
         star   = " ★" if "PPO" in r["name"] else ""
         print(f"  {r['name']:<24}  {r['mean_pnl']:>10.1f}  {r['ci95']:>8.1f}  "
-              f"{sharpe:>7.3f}  {r['mean_spread_pnl']:>9.1f}  {r['mean_adv_sel']:>9.1f}  "
+              f"{sharpe:>7.3f}  {p10:>+8.0f}  {p90:>+8.0f}  "
               f"{r['mean_drawdown']:>9.1f}  {r['fill_rate']:>8.1f}  {r['n_hit_cap']:>7}{star}")
     print(bar)
     print("  ★ = RL agent   Sharpe = mean_pnl / std_pnl (episode-level)")
