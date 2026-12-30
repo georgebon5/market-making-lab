@@ -176,6 +176,17 @@ button[kind="primary"]:hover { opacity: 0.9 !important; transform: translateY(-1
 
 /* ── Divider ───────────────────────────────────── */
 hr { border-color: #f1f5f9; margin: 20px 0; }
+
+/* ── Hover animations ──────────────────────────── */
+[data-testid="stMetric"] { transition: transform 0.18s, box-shadow 0.18s; }
+[data-testid="stMetric"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76,114,176,0.15) !important;
+}
+.finding { transition: transform 0.15s, box-shadow 0.15s; }
+.finding:hover { transform: translateX(4px); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.stat-card { transition: background 0.2s, transform 0.2s; }
+.stat-card:hover { transform: scale(1.04); background: rgba(255,255,255,0.16) !important; }
 </style>
 """, unsafe_allow_html=True)
 
