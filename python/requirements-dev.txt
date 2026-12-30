@@ -1,0 +1,6 @@
+# Developer tools — not required to run or reproduce results
+# Install with: pip install -r python/requirements-dev.txt
+-r requirements-app.txt
+pytest>=8.0
+ruff>=0.4
+mypy>=1.9
