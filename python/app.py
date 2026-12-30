@@ -275,19 +275,19 @@ def make_live_agent(strategy_name: str, models_dir: pathlib.Path):
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("""
-<div style="font-size:22px;font-weight:800;color:white;letter-spacing:-0.5px">📈 Market Making Lab</div>
+<div style="font-size:22px;font-weight:800;color:white;letter-spacing:-0.5px">Market Making Lab</div>
 <div style="font-size:12px;color:#64748b;margin-top:3px">C++20 · PPO · Limit Order Book</div>
 """, unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     page = st.radio("Navigation",
-                    ["🏠  Home", "📊  Results", "🎮  Live Demo", "⚡  Live Sim"],
+                    ["Home", "Results", "Live Demo", "Live Sim"],
                     label_visibility="collapsed")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # HOME
 # ══════════════════════════════════════════════════════════════════════════════
-if page == "🏠  Home":
+if page == "Home":
 
     st.markdown("""
 <div class="ph">
@@ -420,30 +420,30 @@ if page == "🏠  Home":
     with c1:
         st.markdown("""
 <div class="finding blue">
-  <div class="finding-title">📌 Adverse selection dominates</div>
+  <div class="finding-title">Adverse selection dominates</div>
   <div class="finding-body">Avellaneda-Stoikov quotes at hs=2 — exactly the informed trader edge — losing <strong>−235k ticks/episode</strong>. Spread revenue (+−25k) is overwhelmed. Any half-spread ≤ 2 triggers immediate adverse selection.</div>
 </div>
 <div class="finding blue">
-  <div class="finding-title">📐 Wider spreads are strictly better</div>
+  <div class="finding-title">Wider spreads are strictly better</div>
   <div class="finding-body">PnL increases monotonically from hs=2 (−7,895) to hs=20 (+17,431). The inflection is at the informed edge of 2 ticks — below that, every fill costs more than it earns.</div>
 </div>
 <div class="finding blue">
-  <div class="finding-title">🤖 PPO independently discovers the key insight</div>
+  <div class="finding-title">PPO independently discovers the key insight</div>
   <div class="finding-body">PPO concentrates 46% of quotes at hs=30 and 22% at hs=5 — the same wide-spread conclusion as the Phase 4 grid search, learned purely from the reward signal with no prior knowledge of informed traders.</div>
 </div>
 """, unsafe_allow_html=True)
     with c2:
         st.markdown("""
 <div class="finding green">
-  <div class="finding-title">✅ PPO wins every risk metric</div>
+  <div class="finding-title">PPO wins every risk metric</div>
   <div class="finding-body">Sharpe 1.57 vs 1.10 (InvSkew), lowest drawdown (5,498), and the <strong>only strategy with a positive p10 (+1,657)</strong> — it never loses money in the bottom 10% of episodes. Best robustness of all strategies.</div>
 </div>
 <div class="finding amber">
-  <div class="finding-title">⚠️ Honest negative result</div>
+  <div class="finding-title">Honest negative result</div>
   <div class="finding-body">With equal tuning budget, hand-tuned InvSkew(hs=20) beats PPO on mean PnL (+7,502 vs +6,151). PPO surpasses <em>untuned</em> classicals and tuned FixedSpread but cannot yet match a tuned inventory-aware strategy.</div>
 </div>
 <div class="finding red">
-  <div class="finding-title">📉 Higher γ in A-S makes things worse</div>
+  <div class="finding-title">Higher γ in A-S makes things worse</div>
   <div class="finding-body">Increasing γ from 0.1 → 0.5 worsens A-S from −224k to −866k. The reservation-price skew pushes quotes far from mid when inventory builds, inviting <em>more</em> adverse selection, not less.</div>
 </div>
 """, unsafe_allow_html=True)
@@ -452,7 +452,7 @@ if page == "🏠  Home":
 # ══════════════════════════════════════════════════════════════════════════════
 # RESULTS
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "📊  Results":
+elif page == "Results":
 
     st.markdown("""
 <div class="ph">
@@ -462,9 +462,9 @@ elif page == "📊  Results":
 """, unsafe_allow_html=True)
 
     tab1, tab2, tab3 = st.tabs([
-        "📋  Phase 4 — Classical Strategies",
-        "📐  Spread Parameter Sweep",
-        "🤖  Phase 5 — PPO vs Classical",
+        "Phase 4 — Classical Strategies",
+        "Spread Parameter Sweep",
+        "Phase 5 — PPO vs Classical",
     ])
 
     # ── Phase 4 ──────────────────────────────────────────────────────────────
@@ -484,7 +484,6 @@ elif page == "📊  Results":
                 x=names, y=means,
                 error_y=dict(type="data", array=ci95s, visible=True, color="#94a3b8"),
                 marker_color=c_map,
-                text=[f"{m:+,.0f}" for m in means], textposition="outside",
                 hovertemplate="<b>%{x}</b><br>PnL: %{y:+,.0f}<br>±CI: %{error_y.array:,.0f}<extra></extra>",
             ))
             fig.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.6)
@@ -509,7 +508,7 @@ elif page == "📊  Results":
 
         st.markdown("""
 <div class="finding red" style="margin-top:4px">
-  <div class="finding-title">⚡ Why A-S loses so catastrophically</div>
+  <div class="finding-title">Why A-S loses so catastrophically</div>
   <div class="finding-body">A-S quotes at hs=2 — exactly the informed trader edge. Every fill from an informed trader costs 2 ticks in adverse selection, compounding across 1,400+ fills/episode. Spread revenue (+−25k) is overwhelmed by adverse selection cost (−235k). Increasing γ makes it even worse by pushing quotes further from mid at high inventory, triggering more informed fills.</div>
 </div>
 """, unsafe_allow_html=True)
@@ -535,10 +534,7 @@ elif page == "📊  Results":
                       annotation_font=dict(color=C["red"], size=12),
                       annotation_position="top right")
         fig.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
-        for hs, pnl in zip(hs_v, pnl_v):
-            fig.add_annotation(x=hs, y=pnl, text=f"<b>{pnl:+,.0f}</b>",
-                               showarrow=False, yshift=24,
-                               font=dict(size=12, color=C["orange"]))
+
         fig.update_layout(**PLOTLY_THEME,
             title=dict(text="InventorySkew — mean PnL by half-spread (200 eps, seeds 11000–11199)",
                        font=dict(size=12), x=0),
@@ -549,7 +545,7 @@ elif page == "📊  Results":
 
         st.markdown("""
 <div class="finding blue">
-  <div class="finding-title">🔍 Fill rate vs. adverse selection tradeoff</div>
+  <div class="finding-title">Fill rate vs. adverse selection tradeoff</div>
   <div class="finding-body">Wider spread → less adverse selection per fill → higher PnL per fill. No PnL reversal up to hs=20 because noise traders accept any spread. The optimal spread is bounded only by fill rate — at hs=30 too few orders execute to generate sufficient spread revenue. The monotone relationship holds across all 200 test seeds.</div>
 </div>
 """, unsafe_allow_html=True)
@@ -570,7 +566,6 @@ elif page == "📊  Results":
             x=names5, y=means5,
             error_y=dict(type="data", array=ci5, visible=True, color="#94a3b8"),
             marker_color=colors5,
-            text=[f"{m:+,.0f}" for m in means5], textposition="outside",
             hovertemplate="<b>%{x}</b><br>PnL: %{y:+,.0f}<br>±CI: %{error_y.array:,.0f}<extra></extra>",
         ))
         fig.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
@@ -584,7 +579,6 @@ elif page == "📊  Results":
                         unsafe_allow_html=True)
             fig_dd = go.Figure(go.Bar(
                 x=names5, y=dd5, marker_color=colors5,
-                text=[f"{d:,.0f}" for d in dd5], textposition="outside",
                 hovertemplate="<b>%{x}</b><br>Drawdown: %{y:,.0f}<extra></extra>"))
             fig_dd.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
                 yaxis=dict(title="Ticks", tickformat=","), height=320)
@@ -595,7 +589,7 @@ elif page == "📊  Results":
                         unsafe_allow_html=True)
             fig_sh = go.Figure(go.Bar(
                 x=names5, y=sh5, marker_color=colors5,
-                text=[f"{s:.2f}" for s in sh5], textposition="outside"))
+                hovertemplate="<b>%{x}</b><br>Sharpe: %{y:.2f}<extra></extra>"))
             fig_sh.add_hline(y=1.0, line_dash="dash", line_color="#94a3b8", opacity=0.5,
                              annotation_text="Sharpe = 1.0", annotation_font_size=11)
             fig_sh.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
@@ -608,7 +602,7 @@ elif page == "📊  Results":
             p10_colors = [C["red"] if p < 0 else C["green"] for p in p10_5]
             fig_p10 = go.Figure(go.Bar(
                 x=names5, y=p10_5, marker_color=p10_colors,
-                text=[f"{p:+,.0f}" for p in p10_5], textposition="outside"))
+                hovertemplate="<b>%{x}</b><br>p10: %{y:+,.0f}<extra></extra>"))
             fig_p10.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
             fig_p10.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
                 yaxis=dict(title="10th percentile PnL", tickformat=","), height=320)
@@ -647,7 +641,7 @@ elif page == "📊  Results":
 
         st.markdown("""
 <div class="finding green">
-  <div class="finding-title">🏆 PPO is the only strategy with a positive p10 (+1,657)</div>
+  <div class="finding-title">PPO is the only strategy with a positive p10 (+1,657)</div>
   <div class="finding-body">With the highest Sharpe ratio (1.57 vs 1.10), lowest drawdown (5,498 vs 10,378), and the only positive p10, PPO dominates every risk metric. The trade-off: it underperforms InvSkew(hs=20) on mean PnL (+6,151 vs +7,502) — a gap attributable to the tuning budget advantage of the classical strategy.</div>
 </div>
 """, unsafe_allow_html=True)
@@ -656,7 +650,7 @@ elif page == "📊  Results":
 # ══════════════════════════════════════════════════════════════════════════════
 # LIVE DEMO
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🎮  Live Demo":
+elif page == "Live Demo":
 
     st.markdown("""
 <div class="ph">
@@ -784,8 +778,7 @@ elif page == "🎮  Live Demo":
             with bar_col:
                 fig_a = go.Figure(go.Bar(
                     x=ACTION_LABELS, y=act_pct,
-                    text=[f"{p:.1f}%" if p > 0 else "" for p in act_pct],
-                    textposition="outside", marker_color=act_colors,
+                    marker_color=act_colors,
                     hovertemplate="<b>%{x}</b><br>%{y:.1f}% of steps<extra></extra>",
                 ))
                 fig_a.update_layout(**{**PLOTLY_THEME, "margin": dict(t=10, b=10, l=10, r=10)},
@@ -881,7 +874,7 @@ elif page == "🎮  Live Demo":
                     f'<td style="padding:10px 14px;text-align:right;color:#6b7280">'
                     f'{traj["final_inventory"]}</td>'
                     f'<td style="padding:10px 14px;text-align:center">'
-                    f'{"⚠️" if traj["hit_cap"] else "✅"}</td>'
+                    f'{"!" if traj["hit_cap"] else "ok"}</td>'
                     f'</tr>'
                 )
             tbl += '</tbody></table></div>'
@@ -891,7 +884,7 @@ elif page == "🎮  Live Demo":
 # ══════════════════════════════════════════════════════════════════════════════
 # LIVE SIM  — animated step-by-step simulation
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "⚡  Live Sim":
+elif page == "Live Sim":
 
     st.markdown("""
 <div class="ph">
@@ -917,7 +910,7 @@ elif page == "⚡  Live Sim":
         "🐢  Slow":    (2,  0.06),
         "🚶  Normal":  (6,  0.025),
         "🏃  Fast":    (18, 0.01),
-        "⚡  Turbo":   (50, 0.0),
+        "Turbo":   (50, 0.0),
     }
 
     # ── Controls ──────────────────────────────────────────────────────────────
@@ -1163,7 +1156,7 @@ elif page == "⚡  Live Sim":
         pnl_bg  = "#f0fdf4" if final_pnl >= 0 else "#fff5f5"
         pnl_bdr = "#10b981" if final_pnl >= 0 else "#ef4444"
         pnl_txt = "#059669" if final_pnl >= 0 else "#dc2626"
-        pnl_icon = "✅" if final_pnl >= 0 else "❌"
+        pnl_icon = "+" if final_pnl >= 0 else "-"
         st.markdown(
             f'<div style="background:{pnl_bg};border:1px solid {pnl_bdr}30;'
             f'border-left:4px solid {pnl_bdr};border-radius:14px;'
