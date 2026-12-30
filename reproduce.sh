@@ -13,7 +13,6 @@ set -euo pipefail
 FAST=""
 if [[ "${1:-}" == "--fast" ]]; then
     FAST="--fast"
-    echo "Running in fast mode (fewer RL training episodes)."
 fi
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -21,10 +20,17 @@ BUILD="$ROOT/build"
 RESULTS="$ROOT/results"
 PYTHON="$ROOT/python"
 
+START_TS=$(date +%s)
+
 echo ""
-echo "═══════════════════════════════════════════════════"
-echo " market-making-lab — full reproduction pipeline"
-echo "═══════════════════════════════════════════════════"
+echo "╔══════════════════════════════════════════════════════╗"
+echo "║   market-making-lab — full reproduction pipeline     ║"
+if [[ -n "$FAST" ]]; then
+echo "║   Mode: FAST (fewer RL episodes, ~90 s)              ║"
+else
+echo "║   Mode: FULL (5000 eps × 5 seeds × 4 envs, ~15 min) ║"
+fi
+echo "╚══════════════════════════════════════════════════════╝"
 
 # ── 1. Build C++ ─────────────────────────────────────────────────────────────
 echo ""
@@ -64,8 +70,20 @@ echo ""
 echo "── [6/6] Cross-seed analysis ───────────────────────────"
 python3 analysis.py --curves "$RESULTS/training_curves.json" --rl "$RESULTS/phase5_rl.json"
 
+END_TS=$(date +%s)
+ELAPSED=$(( END_TS - START_TS ))
+ELAPSED_FMT=$(printf "%dm %02ds" $(( ELAPSED / 60 )) $(( ELAPSED % 60 )))
+
 echo ""
-echo "═══════════════════════════════════════════════════"
-echo " Done. Figures saved to results/"
-ls -1 "$RESULTS"/*.png 2>/dev/null | xargs -I{} basename {}
-echo "═══════════════════════════════════════════════════"
+echo "╔══════════════════════════════════════════════════════╗"
+echo "║   Done ✓   Elapsed: ${ELAPSED_FMT}$(printf '%*s' $((32 - ${#ELAPSED_FMT})) '')║"
+echo "╠══════════════════════════════════════════════════════╣"
+echo "║   Figures saved to results/:                         ║"
+while IFS= read -r f; do
+    printf "║     %-48s ║\n" "$(basename "$f")"
+done < <(ls -1 "$RESULTS"/*.png 2>/dev/null)
+echo "╚══════════════════════════════════════════════════════╝"
+echo ""
+echo "  Launch the interactive dashboard:"
+echo "    pip install -r python/requirements-app.txt"
+echo "    cd python && streamlit run app.py"
