@@ -55,7 +55,10 @@ if(MML_BUILD_TESTS)
         tests/test_adaptive_spread.cpp
         tests/test_momentum_strategy.cpp
         tests/test_asymmetric_skew.cpp
+        tests/test_json_writer.cpp
+        eval/json_writer.cpp
     )
+    target_include_directories(mml_tests PRIVATE eval)
     target_link_libraries(mml_tests PRIVATE mml Catch2::Catch2WithMain)
 
     include(CTest)
