@@ -7,7 +7,7 @@ BUILD_DIR   ?= build
 BUILD_TYPE  ?= Release
 CMAKE_EXTRA ?=
 
-.PHONY: all build test bench eval stress lint typecheck fmt clean help bootstrap walk-forward
+.PHONY: all build test bench eval stress lint typecheck fmt clean help bootstrap walk-forward scan correlation attribution pytest pytest-cov
 
 all: build test
 
@@ -70,6 +70,21 @@ bootstrap:
 walk-forward:
 	$(PYTHON) python/walk_forward.py
 
+scan:
+	$(PYTHON) python/parameter_scan.py
+
+correlation:
+	$(PYTHON) python/correlation.py
+
+attribution:
+	$(PYTHON) python/pnl_attribution.py
+
+pytest:
+	pytest python/tests/ -v
+
+pytest-cov:
+	pytest python/tests/ -v --cov=python --cov-report=term-missing
+
 analysis:
 	$(PYTHON) python/analysis.py
 
@@ -117,4 +132,9 @@ help:
 	@echo "  make clean           — remove build dirs + .pyc files"
 	@echo "  make bootstrap       — run bootstrap CI analysis"
 	@echo "  make walk-forward    — run walk-forward validation"
+	@echo "  make scan            — run parameter grid search"
+	@echo "  make correlation     — compute cross-strategy correlation matrix"
+	@echo "  make attribution     — run PnL attribution analysis"
+	@echo "  make pytest          — run Python unit test suite"
+	@echo "  make pytest-cov      — run tests with coverage report"
 	@echo ""
