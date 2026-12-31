@@ -1191,3 +1191,163 @@ elif page == "Live Sim":
         )
         if hit_cap:
             st.warning("⚠️ Inventory cap was hit — the strategy held too much one-sided position.")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ANALYSIS  — Stress Test + Regime Analysis
+# ══════════════════════════════════════════════════════════════════════════════
+elif page == "Analysis":
+    from app_utils import load_stress_json, load_regime_csv
+
+    st.markdown("""
+<div class="ph">
+  <div class="ph-title">Analysis</div>
+  <div class="ph-sub">Stress-test comparisons across four hostile market scenarios and regime-conditioned Sharpe analysis.</div>
+</div>
+""", unsafe_allow_html=True)
+
+    tab_stress, tab_regime = st.tabs(["Stress Test", "Regime Analysis"])
+
+    # ── Stress Test tab ───────────────────────────────────────────────────────
+    with tab_stress:
+        stress_path = pathlib.Path(__file__).parent.parent / "results" / "stress.json"
+        stress_data = load_stress_json(stress_path)
+
+        if stress_data is None:
+            st.info(
+                "No stress-test results found. Run the following to generate them:\n\n"
+                "```\npython python/stress_test.py --json results/stress.json\n```",
+                icon="ℹ️",
+            )
+        else:
+            scenarios = stress_data.get("scenarios", stress_data.get("results", []))
+            # Determine scenario labels
+            if isinstance(scenarios, dict):
+                scenario_names = list(scenarios.keys())
+                # Flatten to list of (scenario, strategy, mean_pnl) triples
+                rows = []
+                for sc_name, strat_list in scenarios.items():
+                    for strat in strat_list:
+                        rows.append({
+                            "scenario": sc_name,
+                            "strategy": strat.get("name", "?"),
+                            "mean_pnl": strat.get("mean_pnl", 0.0),
+                            "sharpe":   strat.get("sharpe", 0.0),
+                        })
+            elif isinstance(scenarios, list):
+                rows = []
+                for entry in scenarios:
+                    rows.append({
+                        "scenario": entry.get("scenario", entry.get("label", "?")),
+                        "strategy": entry.get("name", "?"),
+                        "mean_pnl": entry.get("mean_pnl", entry.get("pnl", 0.0)),
+                        "sharpe":   entry.get("sharpe", 0.0),
+                    })
+            else:
+                rows = []
+
+            if rows:
+                # Build bar chart: group by scenario, colour by strategy
+                strat_names = list(dict.fromkeys(r["strategy"] for r in rows))
+                sc_names    = list(dict.fromkeys(r["scenario"]  for r in rows))
+                palette_list = [C["blue"], C["orange"], C["green"], C["red"],
+                                C["purple"], C["teal"], C["sky"]]
+                strat_colors_map = {s: palette_list[i % len(palette_list)]
+                                    for i, s in enumerate(strat_names)}
+
+                st.markdown('<div class="sh"><div class="sh-bar"></div>Mean PnL by scenario</div>',
+                            unsafe_allow_html=True)
+
+                fig_st = go.Figure()
+                for strat in strat_names:
+                    x_vals = [r["scenario"] for r in rows if r["strategy"] == strat]
+                    y_vals = [r["mean_pnl"] for r in rows if r["strategy"] == strat]
+                    fig_st.add_trace(go.Bar(
+                        name=strat, x=x_vals, y=y_vals,
+                        marker_color=strat_colors_map[strat],
+                        hovertemplate=f"<b>{strat}</b><br>%{{x}}<br>PnL: %{{y:+,.0f}}<extra></extra>",
+                    ))
+                fig_st.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
+                fig_st.update_layout(
+                    **PLOTLY_THEME, barmode="group",
+                    yaxis=dict(title="Mean PnL (ticks)", tickformat=","),
+                    height=430,
+                    legend=dict(orientation="h", yanchor="bottom", y=1.01, font=dict(size=11)),
+                )
+                st.plotly_chart(fig_st, width="stretch")
+
+                # Sharpe by scenario
+                st.markdown('<div class="sh"><div class="sh-bar"></div>Sharpe ratio by scenario</div>',
+                            unsafe_allow_html=True)
+                fig_sh = go.Figure()
+                for strat in strat_names:
+                    x_vals = [r["scenario"] for r in rows if r["strategy"] == strat]
+                    y_vals = [r["sharpe"]   for r in rows if r["strategy"] == strat]
+                    fig_sh.add_trace(go.Bar(
+                        name=strat, x=x_vals, y=y_vals,
+                        marker_color=strat_colors_map[strat],
+                        hovertemplate=f"<b>{strat}</b><br>%{{x}}<br>Sharpe: %{{y:.3f}}<extra></extra>",
+                    ))
+                fig_sh.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
+                fig_sh.update_layout(
+                    **PLOTLY_THEME, barmode="group",
+                    yaxis_title="Sharpe",
+                    height=380,
+                    legend=dict(orientation="h", yanchor="bottom", y=1.01, font=dict(size=11)),
+                )
+                st.plotly_chart(fig_sh, width="stretch")
+            else:
+                st.warning("stress.json found but no plottable data could be parsed.", icon="⚠️")
+
+    # ── Regime Analysis tab ───────────────────────────────────────────────────
+    with tab_regime:
+        regime_path = pathlib.Path(__file__).parent.parent / "results" / "regime.csv"
+        regime_rows = load_regime_csv(regime_path)
+
+        if regime_rows is None:
+            st.info(
+                "No regime CSV found. Run the following to generate it:\n\n"
+                "```\npython python/regime_analysis.py --csv results/regime.csv\n```",
+                icon="ℹ️",
+            )
+        else:
+            # Build Sharpe by (strategy, regime)
+            regime_pnl: dict[tuple, list] = {}
+            for row in regime_rows:
+                key = (row.get("strategy", "?"), row.get("regime", "?"))
+                regime_pnl.setdefault(key, []).append(float(row.get("pnl", 0.0)))
+
+            # Compute Sharpe per (strategy, regime)
+            regime_sharpe: dict[tuple, float] = {}
+            for key, pnls in regime_pnl.items():
+                ep = np.array(pnls)
+                std = ep.std(ddof=1) if len(ep) > 1 else 0.0
+                sharpe = float(ep.mean() / std) if std > 0 else float("nan")
+                regime_sharpe[key] = sharpe
+
+            strats_uniq  = list(dict.fromkeys(k[0] for k in regime_sharpe))
+            regimes_uniq = list(dict.fromkeys(k[1] for k in regime_sharpe))
+
+            palette_list = [C["blue"], C["orange"], C["green"], C["red"],
+                            C["purple"], C["teal"], C["sky"]]
+
+            st.markdown('<div class="sh"><div class="sh-bar"></div>Sharpe by regime per strategy</div>',
+                        unsafe_allow_html=True)
+            fig_rg = go.Figure()
+            for i, regime in enumerate(regimes_uniq):
+                x_vals = strats_uniq
+                y_vals = [regime_sharpe.get((s, regime), float("nan")) for s in strats_uniq]
+                fig_rg.add_trace(go.Bar(
+                    name=regime, x=x_vals, y=y_vals,
+                    marker_color=palette_list[i % len(palette_list)],
+                    hovertemplate=f"<b>%{{x}}</b><br>{regime}<br>Sharpe: %{{y:.3f}}<extra></extra>",
+                ))
+            fig_rg.add_hline(y=0, line_dash="dash", line_color="#94a3b8", opacity=0.5)
+            fig_rg.update_layout(
+                **PLOTLY_THEME, barmode="group",
+                xaxis_tickangle=-20,
+                yaxis_title="Sharpe ratio",
+                height=440,
+                legend=dict(orientation="h", yanchor="bottom", y=1.01, font=dict(size=11)),
+            )
+            st.plotly_chart(fig_rg, width="stretch")
