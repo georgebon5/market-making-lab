@@ -82,3 +82,47 @@ def max_drawdown_from_pnl(pnl_series: list[float] | np.ndarray) -> float:
     ep = np.asarray(pnl_series, dtype=float)
     running_max = np.maximum.accumulate(ep)
     return float(np.max(running_max - ep))
+
+
+def load_stress_json(path: pathlib.Path | str) -> dict | None:
+    """Load stress-test results from a JSON file produced by stress_test.py --json.
+
+    Returns the parsed dict on success, or None if the file does not exist.
+    The expected top-level keys are ``scenarios`` (list of dicts) and
+    optionally ``n_episodes``.
+    """
+    p = pathlib.Path(path)
+    if not p.exists():
+        return None
+    try:
+        data = json.loads(p.read_text())
+    except (json.JSONDecodeError, OSError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def load_regime_csv(path: pathlib.Path | str) -> list[dict] | None:
+    """Load per-episode regime assignments from a CSV file produced by regime_analysis.py --csv.
+
+    Returns a list of row dicts with keys ``strategy``, ``regime``, ``pnl``,
+    and ``vol_proxy``, or None if the file does not exist.
+    """
+    import csv
+    p = pathlib.Path(path)
+    if not p.exists():
+        return None
+    try:
+        with p.open(newline="") as f:
+            reader = csv.DictReader(f)
+            rows = list(reader)
+        # Coerce numeric fields
+        for row in rows:
+            for key in ("pnl", "vol_proxy"):
+                if key in row:
+                    try:
+                        row[key] = float(row[key])
+                    except (ValueError, TypeError):
+                        pass
+        return rows
+    except (OSError, csv.Error):
+        return None
