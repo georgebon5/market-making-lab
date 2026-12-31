@@ -60,8 +60,8 @@ _HS_TO_IDX = {v: k for k, v in _HS_MAP.items()}
 
 
 def _hs_to_action(hs: int) -> int:
-    # Find closest available action
-    return min(_HS_TO_IDX, key=lambda h: abs(h - hs), default=3)
+    closest = min(_HS_TO_IDX, key=lambda h: abs(h - hs))
+    return _HS_TO_IDX[closest]
 
 
 def scan_fixed_spread(n_episodes: int) -> list[dict]:
