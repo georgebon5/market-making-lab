@@ -1,4 +1,5 @@
 #include "metrics.hpp"
+#include "json_writer.hpp"
 #include "mml/strategies/fixed_spread.hpp"
 #include "mml/strategies/inventory_skew.hpp"
 #include "mml/strategies/avellaneda_stoikov.hpp"
@@ -7,6 +8,9 @@
 #include "mml/strategies/momentum.hpp"
 #include "mml/strategies/adaptive_spread.hpp"
 #include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <string>
 #include <vector>
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -19,7 +23,7 @@ static mml::ASParams calibrate_as(mml::SimConfig sim_cfg, mml::ASParams init,
     return mml::ASParams::calibrate(cal_sim, init, n_episodes);
 }
 
-static void run_scenario(const char* label,
+static std::vector<mml::StrategyStats> run_scenario(const char* label,
                          mml::SimConfig sim_cfg,
                          const mml::ASParams& as_params,
                          uint64_t base_seed,
@@ -55,6 +59,7 @@ static void run_scenario(const char* label,
         std::puts(" done");
     }
     mml::print_table(results, label);
+    return results;
 }
 
 // ── Ablation ──────────────────────────────────────────────────────────────────
@@ -109,7 +114,17 @@ static void run_ablation(mml::SimConfig sim_cfg, const mml::ASParams& as_params,
 
 // ── main ─────────────────────────────────────────────────────────────────────
 
-int main() {
+int main(int argc, char* argv[]) {
+    // Parse --json <file> option
+    const char* json_path = nullptr;
+    for (int i = 1; i < argc - 1; ++i) {
+        if (std::strcmp(argv[i], "--json") == 0) {
+            json_path = argv[i + 1];
+        }
+    }
+
+    // Collect scenario results for optional JSON output
+    std::vector<std::pair<std::string, std::vector<mml::StrategyStats>>> all_scenarios;
     // ── Base simulation config ────────────────────────────────────────────────
     mml::SimConfig base_cfg;
     base_cfg.duration     = 10'000;
@@ -137,7 +152,8 @@ int main() {
 
     // ── Baseline evaluation (seeds 5000..5199) ────────────────────────────────
     std::puts("=== Baseline: 200 test episodes (seeds 5000-5199) ===");
-    run_scenario("Baseline (normal market)", base_cfg, as_params, 5000, 200);
+    all_scenarios.emplace_back("Baseline (normal market)",
+        run_scenario("Baseline (normal market)", base_cfg, as_params, 5000, 200));
 
     // ── Stress test 1: 2× volatility ─────────────────────────────────────────
     std::puts("=== Stress 1: 2x volatility ===");
@@ -146,7 +162,8 @@ int main() {
     vol2_cfg.flow.noise_half_range = 20;   // double noise range
     mml::ASParams as_vol2 = calibrate_as(vol2_cfg, as_params, 50);
     std::printf("  Recalibrated sigma = %.3f ticks\n\n", as_vol2.sigma);
-    run_scenario("2x Volatility", vol2_cfg, as_vol2, 6000, 200);
+    all_scenarios.emplace_back("2x Volatility",
+        run_scenario("2x Volatility", vol2_cfg, as_vol2, 6000, 200));
 
     // ── Stress test 2: 3× informed trader rate ───────────────────────────────
     std::puts("=== Stress 2: 3x informed traders ===");
@@ -154,7 +171,8 @@ int main() {
     inf3_cfg.flow.informed_rate = 0.15;    // 3× more informed flow
     mml::ASParams as_inf3 = calibrate_as(inf3_cfg, as_params, 50);
     std::printf("  Recalibrated sigma = %.3f ticks\n\n", as_inf3.sigma);
-    run_scenario("3x Informed Traders", inf3_cfg, as_inf3, 7000, 200);
+    all_scenarios.emplace_back("3x Informed Traders",
+        run_scenario("3x Informed Traders", inf3_cfg, as_inf3, 7000, 200));
 
     // ── Stress test 3: 3× latency (wakeup also scaled so orders can rest) ───────
     // With latency > wakeup, every in-flight order is cancelled on the next wakeup.
@@ -163,7 +181,8 @@ int main() {
     mml::SimConfig lat3_cfg = base_cfg;
     lat3_cfg.order_latency = 15;           // 3× latency
     lat3_cfg.wakeup_every  = 30;           // proportionally slower re-quoting
-    run_scenario("3x Latency", lat3_cfg, as_params, 8000, 200);
+    all_scenarios.emplace_back("3x Latency",
+        run_scenario("3x Latency", lat3_cfg, as_params, 8000, 200));
 
     // ── Ablation study ────────────────────────────────────────────────────────
     run_ablation(base_cfg, as_params, 9000, 200);
@@ -209,5 +228,18 @@ int main() {
     }
 
     std::puts("NOTE: test seeds are disjoint from calibration seeds (0-49).");
+
+    // ── Optional JSON output ───────────────────────────────────────────────────
+    if (json_path) {
+        const std::string json = mml::scenarios_to_json(all_scenarios, 200);
+        std::ofstream f(json_path);
+        if (f.is_open()) {
+            f << json;
+            std::printf("JSON results written to %s\n", json_path);
+        } else {
+            std::fprintf(stderr, "ERROR: cannot open %s for writing\n", json_path);
+        }
+    }
+
     return 0;
 }
