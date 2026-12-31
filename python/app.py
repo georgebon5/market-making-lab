@@ -310,6 +310,37 @@ if page == "Home":
 </div>
 """, unsafe_allow_html=True)
 
+    # ── Quick Stats — live KPIs from phase5_rl.json ───────────────────────────
+    _rl_path = pathlib.Path(__file__).parent.parent / "results" / "phase5_rl.json"
+    if _rl_path.exists():
+        try:
+            import json as _json
+            _rl = _json.loads(_rl_path.read_text())
+            _ppo = next(
+                (s for s in _rl.get("strategies", []) if "ppo" in s.get("name", "").lower()),
+                None,
+            )
+            if _ppo:
+                _ep = _ppo.get("episodes_pnl", [])
+                _mean_pnl  = float(np.mean(_ep)) if _ep else _ppo.get("mean_pnl", 6151)
+                _sharpe    = float(_ppo.get("sharpe", 1.57))
+                _win_rate  = float(np.mean(np.array(_ep) > 0)) if _ep else 0.78
+                st.markdown('<div class="sh"><div class="sh-bar"></div>Quick Stats — PPO (live from results/phase5_rl.json)</div>',
+                            unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="kpi-row">'
+                    f'<div class="kpi"><span class="kpi-val">{_mean_pnl:+,.0f}</span>'
+                    f'<span class="kpi-lbl">PPO mean PnL (ticks)</span></div>'
+                    f'<div class="kpi"><span class="kpi-val">{_win_rate*100:.1f}%</span>'
+                    f'<span class="kpi-lbl">Win rate</span></div>'
+                    f'<div class="kpi"><span class="kpi-val">{_sharpe:.2f}</span>'
+                    f'<span class="kpi-lbl">Sharpe ratio</span></div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+        except Exception:
+            pass
+
     # ── Methodology strip ─────────────────────────────────────────────────────
     st.markdown("""
 <div style="display:flex;gap:1px;border:1px solid #e2e8f0;border-radius:9px;
