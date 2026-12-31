@@ -21,6 +21,7 @@ from app_utils import (
     hex_to_rgba,
     load_stress_json,
     load_regime_csv,
+    kelly_fraction,
 )
 
 
@@ -117,6 +118,30 @@ class TestHexToRgba:
     def test_no_hash(self):
         result = hex_to_rgba("4C72B0", 1.0)
         assert result.startswith("rgba(")
+
+
+class TestKellyFraction:
+    def test_positive_mean_gives_positive_kelly(self):
+        ep = [100.0, 200.0, 150.0, 120.0, 180.0]
+        k = kelly_fraction(ep)
+        assert k > 0
+
+    def test_negative_mean_gives_negative_kelly(self):
+        ep = [-100.0, -200.0, -50.0]
+        k = kelly_fraction(ep)
+        assert k < 0
+
+    def test_zero_variance_returns_nan(self):
+        import math
+        ep = [42.0, 42.0, 42.0]
+        k = kelly_fraction(ep)
+        assert math.isnan(k)
+
+    def test_numpy_input(self):
+        import numpy as np
+        ep = np.array([100.0, 200.0, 300.0])
+        k = kelly_fraction(ep)
+        assert isinstance(k, float)
 
 
 class TestLoadStressJson:
