@@ -75,6 +75,7 @@ endif()
 add_executable(mml_eval
     eval/run_eval.cpp
     eval/metrics.cpp
+    eval/json_writer.cpp
 )
 target_include_directories(mml_eval PRIVATE eval)
 target_link_libraries(mml_eval PRIVATE mml)
