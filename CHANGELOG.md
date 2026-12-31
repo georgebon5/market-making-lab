@@ -10,10 +10,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - `include/mml/strategies/adaptive_spread.hpp` / `src/strategies/adaptive_spread.cpp` — `AdaptiveSpreadStrategy`: inventory-skew with vol-adaptive half-spread (`base_hs + vol_factor × rolling_vol`, clamped to [min, max])
 - `python/regime_analysis.py` — splits test episodes into volatility regimes (low / med / high tertiles) and reports per-regime PnL, Sharpe, Sortino, and win-rate for every strategy; optional CSV export via `--csv`
-- `Makefile` — convenience targets for the full project lifecycle (`build`, `test`, `eval`, `train`, `stress`, `dashboard`, `lint`, `typecheck`, `fmt`, `asan`, `clean`)
+- `Makefile` — convenience targets for the full project lifecycle (`build`, `test`, `eval`, `train`, `stress`, `dashboard`, `lint`, `typecheck`, `fmt`, `asan`, `clean`, `bootstrap`, `walk-forward`)
 - `pyproject.toml` — centralised ruff, mypy, and pytest configuration
 - `python/tests/` — 31 unit tests for `app_utils.py` and `analysis.py` helpers (pytest)
 - `.github/workflows/python.yml` — added `Pytest` CI job alongside existing ruff + mypy
+- `tests/test_adaptive_spread.cpp` — 6 Catch2 tests for `AdaptiveSpreadStrategy`
+- `tests/test_momentum_strategy.cpp` — 4 Catch2 tests for `MomentumStrategy`
+- `tests/test_asymmetric_skew.cpp` — 5 Catch2 tests for `AsymmetricSkewStrategy`
+- `eval/json_writer.hpp` / `eval/json_writer.cpp` — `scenarios_to_json()` for structured JSON output from the eval runner
+- `eval/run_eval.cpp` — `--json <file>` flag writes all scenario results to a JSON file
+- `python/bootstrap.py` — `bootstrap_ci()`, `permutation_test()` helpers with CLI for printing CI tables and PPO vs baseline significance
+- `python/walk_forward.py` — rolling-window walk-forward validation with `generate_folds()`, `evaluate_fold()`, `consistency_score()`, and `--json` output
+- `python/tests/test_bootstrap.py` — 10 tests for bootstrap CI and permutation test
+- `python/tests/test_walk_forward.py` — 17 tests for walk-forward fold generation and consistency scoring
+- `.github/workflows/python.yml` — `bootstrap` CI job for dedicated bootstrap test run
 
 ### Changed
 - `eval/metrics.hpp` / `eval/metrics.cpp` — `StrategyStats` gains `p10`, `p90`, `sharpe` fields; `print_table` now shows Sharpe and p10/p90 columns
