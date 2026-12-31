@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 
-from walk_forward import Fold, generate_folds, evaluate_fold, consistency_score
+from walk_forward import Fold, generate_folds, evaluate_fold, consistency_score, fold_summary
 
 
 class TestGenerateFolds:
@@ -107,3 +107,30 @@ class TestConsistencyScore:
             {'consistency_ok': False},
         ]
         assert consistency_score(results) == pytest.approx(0.6)
+
+
+class TestFoldSummary:
+    def test_empty_returns_nan_dict(self):
+        result = fold_summary([])
+        assert result['n_folds'] == 0
+        import math
+        assert math.isnan(result['mean_pnl'])
+
+    def test_single_fold_returns_its_pnl(self):
+        fold = Fold(train_seeds=[], test_seeds=list(range(5000, 5020)), fold_id=0)
+        single = [evaluate_fold(None, fold, cfg=None)]
+        summary = fold_summary(single)
+        assert summary['n_folds'] == 1
+        assert isinstance(summary['mean_pnl'], float)
+
+    def test_min_le_mean_le_max(self):
+        folds = generate_folds(n_folds=3, train_size=10, test_size=10, step=10)
+        results = [evaluate_fold(None, f, cfg=None) for f in folds]
+        s = fold_summary(results)
+        assert s['min_pnl'] <= s['mean_pnl'] <= s['max_pnl']
+
+    def test_consistency_score_matches_standalone(self):
+        folds = generate_folds(n_folds=5, train_size=10, test_size=10, step=10)
+        results = [evaluate_fold(None, f, cfg=None) for f in folds]
+        s = fold_summary(results)
+        assert s['consistency_score'] == pytest.approx(consistency_score(results))
