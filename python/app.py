@@ -280,7 +280,7 @@ with st.sidebar:
 """, unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     page = st.radio("Navigation",
-                    ["Home", "Results", "Live Demo", "Live Sim"],
+                    ["Home", "Results", "Live Demo", "Live Sim", "Analysis"],
                     label_visibility="collapsed")
 
 
