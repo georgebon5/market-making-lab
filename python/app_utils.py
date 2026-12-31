@@ -84,6 +84,18 @@ def max_drawdown_from_pnl(pnl_series: list[float] | np.ndarray) -> float:
     return float(np.max(running_max - ep))
 
 
+def kelly_fraction(episodes: list[float] | np.ndarray) -> float:
+    """Full Kelly criterion (episode-level): mean / variance.
+
+    Returns the fraction of bankroll to risk per episode under the Kelly
+    criterion. Not annualised; suitable for comparing strategies.
+    Returns NaN if variance is zero.
+    """
+    ep = np.asarray(episodes, dtype=float)
+    var = ep.var(ddof=1)
+    return float(ep.mean() / var) if var > 0 else float("nan")
+
+
 def load_stress_json(path: pathlib.Path | str) -> dict | None:
     """Load stress-test results from a JSON file produced by stress_test.py --json.
 
