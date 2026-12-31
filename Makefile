@@ -7,7 +7,7 @@ BUILD_DIR   ?= build
 BUILD_TYPE  ?= Release
 CMAKE_EXTRA ?=
 
-.PHONY: all build test bench eval stress lint typecheck fmt clean help
+.PHONY: all build test bench eval stress lint typecheck fmt clean help bootstrap walk-forward
 
 all: build test
 
@@ -64,6 +64,12 @@ stress-fast:
 regime:
 	$(PYTHON) python/regime_analysis.py
 
+bootstrap:
+	$(PYTHON) python/bootstrap.py
+
+walk-forward:
+	$(PYTHON) python/walk_forward.py
+
 analysis:
 	$(PYTHON) python/analysis.py
 
@@ -109,4 +115,6 @@ help:
 	@echo "  make fmt             — ruff auto-format"
 	@echo "  make check           — lint + typecheck"
 	@echo "  make clean           — remove build dirs + .pyc files"
+	@echo "  make bootstrap       — run bootstrap CI analysis"
+	@echo "  make walk-forward    — run walk-forward validation"
 	@echo ""
