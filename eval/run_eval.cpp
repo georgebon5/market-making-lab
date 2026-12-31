@@ -9,7 +9,6 @@
 #include "mml/strategies/adaptive_spread.hpp"
 #include <cstdio>
 #include <cstring>
-#include <fstream>
 #include <string>
 #include <vector>
 
@@ -231,10 +230,7 @@ int main(int argc, char* argv[]) {
 
     // ── Optional JSON output ───────────────────────────────────────────────────
     if (json_path) {
-        const std::string json = mml::scenarios_to_json(all_scenarios, 200);
-        std::ofstream f(json_path);
-        if (f.is_open()) {
-            f << json;
+        if (mml::write_json_file(json_path, all_scenarios, 200)) {
             std::printf("JSON results written to %s\n", json_path);
         } else {
             std::fprintf(stderr, "ERROR: cannot open %s for writing\n", json_path);

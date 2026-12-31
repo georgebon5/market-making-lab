@@ -1,4 +1,5 @@
 #include "json_writer.hpp"
+#include <fstream>
 #include <sstream>
 #include <string>
 
@@ -63,6 +64,16 @@ std::string scenarios_to_json(
     out += "  }\n";
     out += "}\n";
     return out;
+}
+
+bool write_json_file(const std::string& path,
+                     const std::vector<std::pair<std::string, std::vector<StrategyStats>>>& scenarios,
+                     int n_episodes)
+{
+    std::ofstream f(path);
+    if (!f.is_open()) return false;
+    f << scenarios_to_json(scenarios, n_episodes);
+    return f.good();
 }
 
 } // namespace mml

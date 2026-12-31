@@ -22,4 +22,9 @@ std::string scenarios_to_json(
     const std::vector<std::pair<std::string, std::vector<StrategyStats>>>& scenarios,
     int n_episodes);
 
+/// Write JSON to a file. Returns true on success, false on IO error.
+bool write_json_file(const std::string& path,
+                     const std::vector<std::pair<std::string, std::vector<StrategyStats>>>& scenarios,
+                     int n_episodes);
+
 } // namespace mml
