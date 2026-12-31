@@ -47,3 +47,21 @@ jobs:
 
       - name: Run Python unit tests
         run: pytest python/tests/ -v
+
+  bootstrap:
+    name: Bootstrap CI tests
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pytest numpy
+
+      - name: Run bootstrap tests
+        run: pytest python/tests/test_bootstrap.py -v
