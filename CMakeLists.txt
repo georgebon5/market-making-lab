@@ -52,6 +52,9 @@ if(MML_BUILD_TESTS)
         tests/test_properties.cpp
         tests/test_simulator.cpp
         tests/test_strategies.cpp
+        tests/test_adaptive_spread.cpp
+        tests/test_momentum_strategy.cpp
+        tests/test_asymmetric_skew.cpp
     )
     target_link_libraries(mml_tests PRIVATE mml Catch2::Catch2WithMain)
 
