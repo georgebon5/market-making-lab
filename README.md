@@ -94,6 +94,20 @@ market-making-lab/
 └── reproduce.sh            # one-command full pipeline (6 steps)
 ```
 
+### C++ strategies
+
+All seven strategies are compiled into the `mml` static library and tested with Catch2.
+
+| Strategy | File | Description |
+|----------|------|-------------|
+| `FixedSpreadStrategy` | `fixed_spread.hpp` | Quotes a fixed symmetric half-spread around mid; baseline strategy |
+| `InventorySkewStrategy` | `inventory_skew.hpp` | Shifts reservation price against current inventory to mean-revert position |
+| `AvellanedaStoikovStrategy` | `avellaneda_stoikov.hpp` | Optimal quotes from A-S (2008) with online sigma calibration |
+| `ASWithSignalsStrategy` | `as_with_signals.hpp` | A-S extended with order-book imbalance and volatility signals |
+| `AsymmetricSkewStrategy` | `asymmetric_skew.hpp` | Widens only the passive leg when inventory grows, keeps mid fixed |
+| `MomentumStrategy` | `momentum.hpp` | Tilts spread asymmetrically against recent mid-price trend |
+| `AdaptiveSpreadStrategy` | `adaptive_spread.hpp` | Scales half-spread with rolling volatility, clamped to [min, max] |
+
 ### Simulator design
 
 | Component | Design choice |
