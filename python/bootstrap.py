@@ -30,6 +30,31 @@ def bootstrap_ci(episodes, n_boot=10000, alpha=0.05, stat='mean'):
     return lo, hi
 
 
+def compare_strategies(strats_dict: dict, n_boot: int = 5000, alpha: float = 0.05) -> dict:
+    """Compute bootstrap CIs and pairwise p-values for multiple strategies.
+
+    Args:
+        strats_dict: Mapping of strategy name → list of episode PnLs.
+        n_boot:      Number of bootstrap replicates.
+        alpha:       Significance level for CIs.
+
+    Returns:
+        Dict with 'ci' (name → (lo, hi)) and 'pvalues' ((nameA, nameB) → p_val).
+    """
+    names = list(strats_dict.keys())
+    ci_map: dict = {}
+    for name, ep in strats_dict.items():
+        ci_map[name] = bootstrap_ci(ep, n_boot=n_boot, alpha=alpha, stat='mean')
+
+    pval_map: dict = {}
+    for i, a in enumerate(names):
+        for b in names[i+1:]:
+            p = permutation_test(strats_dict[a], strats_dict[b], stat='mean', n_perm=n_boot)
+            pval_map[(a, b)] = p
+
+    return {'ci': ci_map, 'pvalues': pval_map}
+
+
 def permutation_test(ep_a, ep_b, stat='mean', n_perm=10000):
     a, b = np.asarray(ep_a, dtype=float), np.asarray(ep_b, dtype=float)
     rng = np.random.default_rng(42)
