@@ -1,13 +1,15 @@
 """Unit tests for app_utils.py helper functions."""
 from __future__ import annotations
 
+import json
 import math
+import pathlib
+import sys
+import tempfile
 
 import numpy as np
 import pytest
 
-import sys
-import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 
 from app_utils import (
@@ -17,6 +19,8 @@ from app_utils import (
     win_rate,
     max_drawdown_from_pnl,
     hex_to_rgba,
+    load_stress_json,
+    load_regime_csv,
 )
 
 
@@ -113,3 +117,70 @@ class TestHexToRgba:
     def test_no_hash(self):
         result = hex_to_rgba("4C72B0", 1.0)
         assert result.startswith("rgba(")
+
+
+class TestLoadStressJson:
+    def test_missing_file_returns_none(self):
+        result = load_stress_json("/tmp/nonexistent_stress_12345.json")
+        assert result is None
+
+    def test_valid_json_returns_dict(self):
+        payload = {"n_episodes": 100, "scenarios": {}}
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+            json.dump(payload, f)
+            tmp = f.name
+        result = load_stress_json(tmp)
+        assert isinstance(result, dict)
+        assert result["n_episodes"] == 100
+
+    def test_malformed_json_returns_none(self):
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+            f.write("not valid json {{")
+            tmp = f.name
+        result = load_stress_json(tmp)
+        assert result is None
+
+    def test_non_dict_returns_none(self):
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+            json.dump([1, 2, 3], f)
+            tmp = f.name
+        result = load_stress_json(tmp)
+        assert result is None
+
+
+class TestLoadRegimeCsv:
+    def test_missing_file_returns_none(self):
+        result = load_regime_csv("/tmp/nonexistent_regime_12345.csv")
+        assert result is None
+
+    def test_valid_csv_returns_list(self):
+        import csv
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False, newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["strategy", "regime", "pnl", "vol_proxy"])
+            writer.writeheader()
+            writer.writerow({"strategy": "PPO", "regime": "Low-vol", "pnl": "1234.5", "vol_proxy": "0.5"})
+            tmp = f.name
+        result = load_regime_csv(tmp)
+        assert isinstance(result, list)
+        assert len(result) == 1
+        assert result[0]["strategy"] == "PPO"
+
+    def test_numeric_coercion(self):
+        import csv
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False, newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["strategy", "regime", "pnl", "vol_proxy"])
+            writer.writeheader()
+            writer.writerow({"strategy": "X", "regime": "High-vol", "pnl": "999.0", "vol_proxy": "2.5"})
+            tmp = f.name
+        result = load_regime_csv(tmp)
+        assert isinstance(result[0]["pnl"], float)
+        assert isinstance(result[0]["vol_proxy"], float)
+
+    def test_empty_csv_returns_empty_list(self):
+        import csv
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False, newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["strategy", "regime", "pnl", "vol_proxy"])
+            writer.writeheader()
+            tmp = f.name
+        result = load_regime_csv(tmp)
+        assert result == []
