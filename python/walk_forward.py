@@ -140,6 +140,41 @@ def consistency_score(fold_results: list[dict]) -> float:
     return positive / len(fold_results)
 
 
+def fold_summary(fold_results: list[dict]) -> dict:
+    """Aggregate statistics across all folds.
+
+    Args:
+        fold_results: List of dicts returned by evaluate_fold().
+
+    Returns:
+        Dict with keys: n_folds, mean_pnl, std_pnl, mean_sharpe, std_sharpe,
+        consistency_score, min_pnl, max_pnl.
+    """
+    if not fold_results:
+        return {
+            'n_folds': 0,
+            'mean_pnl': float('nan'),
+            'std_pnl': float('nan'),
+            'mean_sharpe': float('nan'),
+            'std_sharpe': float('nan'),
+            'consistency_score': 0.0,
+            'min_pnl': float('nan'),
+            'max_pnl': float('nan'),
+        }
+    pnls = np.array([r['mean_pnl'] for r in fold_results])
+    sharpes = np.array([r['sharpe'] for r in fold_results if not np.isnan(r.get('sharpe', float('nan')))])
+    return {
+        'n_folds':           len(fold_results),
+        'mean_pnl':          float(pnls.mean()),
+        'std_pnl':           float(pnls.std(ddof=1)) if len(pnls) > 1 else 0.0,
+        'mean_sharpe':       float(sharpes.mean()) if len(sharpes) > 0 else float('nan'),
+        'std_sharpe':        float(sharpes.std(ddof=1)) if len(sharpes) > 1 else 0.0,
+        'consistency_score': consistency_score(fold_results),
+        'min_pnl':           float(pnls.min()),
+        'max_pnl':           float(pnls.max()),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description='Walk-forward out-of-sample validation'
