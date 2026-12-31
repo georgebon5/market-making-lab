@@ -125,6 +125,10 @@ hr { border-color:#f1f5f9; margin:20px 0; }
 [data-testid="stDataFrame"] { border-radius:8px; border:1px solid #e8edf3; }
 [data-testid="stSelectbox"] > div > div,
 [data-testid="stNumberInput"] > div > div { border-radius:7px !important; border-color:#d1d9e0 !important; }
+
+/* Analysis page placeholder info boxes */
+[data-testid="stInfo"] { border-radius:8px !important; background:#f0f9ff !important; }
+[data-testid="stInfo"] code { background:#dbeafe; border-radius:4px; padding:1px 5px; }
 </style>
 """, unsafe_allow_html=True)
 
